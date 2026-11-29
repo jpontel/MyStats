@@ -14,7 +14,7 @@ tipo de conteúdo (não é tudo "card"):
 | Tipo de conteúdo | Forma |
 |---|---|
 | Fato consolidado do dia (metas) | Painel de vidro grande, `radius-2xl`, um brilho diagonal sutil (único "momento" bold da página) |
-| Sugestão (não é um registro, é uma dica) | Bolha em formato de gota (`border-radius` assimétrico), sem o mesmo tratamento de vidro do painel de metas — se diferencia por FORMA, não só por cor |
+| Sugestão (não é um registro, é uma dica) | Painel sólido com gradiente (`rounded-3xl`), sem o blur/translúcido do painel de metas — se diferencia por TRATAMENTO (sólido vs. vidro) e cor, não por forma orgânica (testado como gota — cortava texto nas bordas, revertido pra retângulo normal) |
 | Lista de refeições (fatos individuais) | Sem caixa nenhuma — linhas separadas por divisor fino, ação (editar/remover) num menu de 3 pontos por linha |
 | Gráficos | Seguem a skill `dataviz` (já implementado) — não mudam |
 

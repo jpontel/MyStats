@@ -1,7 +1,9 @@
 "use client";
 
+import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 
+import { Button } from "@/components/ui/button";
 import { criarClienteNavegador } from "@/lib/supabase/client";
 
 export default function BotaoSair() {
@@ -15,12 +17,8 @@ export default function BotaoSair() {
   }
 
   return (
-    <button
-      onClick={sair}
-      className="text-sm underline-offset-2 hover:underline"
-      style={{ color: "var(--ink-muted)" }}
-    >
-      Sair
-    </button>
+    <Button variant="outline" size="sm" onClick={sair}>
+      <LogOut className="size-4" /> Sair
+    </Button>
   );
 }

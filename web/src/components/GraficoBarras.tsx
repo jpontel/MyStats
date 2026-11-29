@@ -14,7 +14,7 @@ type Props = {
 
 /** Gráfico de barras de série única — sem legenda (dataviz: 1 série não precisa). */
 export default function GraficoBarras({ pontos, meta, corSerie, unidade, altura = 180 }: Props) {
-  const [hover, setHover] = useState<number | null>(null);
+  const [hover, setHover] = useState<{ indice: number; xBorda: number; yTopo: number } | null>(null);
 
   const maiorValor = Math.max(...pontos.map((p) => p.valor), meta ?? 0, 1);
   const escalaMax = maiorValor * 1.15;
@@ -60,8 +60,8 @@ export default function GraficoBarras({ pontos, meta, corSerie, unidade, altura 
           return (
             <g
               key={p.rotulo}
-              onMouseEnter={() => setHover(i)}
-              onMouseLeave={() => setHover((v) => (v === i ? null : v))}
+              onMouseEnter={() => setHover({ indice: i, xBorda: x + larguraBarra, yTopo: topo })}
+              onMouseLeave={() => setHover((v) => (v?.indice === i ? null : v))}
             >
               <rect
                 x={x}
@@ -70,7 +70,7 @@ export default function GraficoBarras({ pontos, meta, corSerie, unidade, altura 
                 height={Math.max(h, 1)}
                 rx={4}
                 fill={corSerie}
-                opacity={hover === null || hover === i ? 1 : 0.55}
+                opacity={hover === null || hover.indice === i ? 1 : 0.55}
               />
               <rect
                 x={x}
@@ -95,13 +95,17 @@ export default function GraficoBarras({ pontos, meta, corSerie, unidade, altura 
       </svg>
       {hover !== null && (
         <div
-          className="pointer-events-none absolute -top-2 -translate-y-full rounded-md border border-neutral-200 bg-white px-2 py-1 text-xs shadow-sm dark:border-neutral-700 dark:bg-neutral-900"
-          style={{ left: `${((hover + 0.5) / pontos.length) * 100}%`, transform: "translate(-50%, -100%)" }}
+          className="pointer-events-none absolute whitespace-nowrap rounded-md border border-neutral-200 bg-white px-2 py-1 text-xs shadow-sm dark:border-neutral-700 dark:bg-neutral-900"
+          style={{
+            left: `${(hover.xBorda / largura) * 100}%`,
+            top: `${(hover.yTopo / altura) * 100}%`,
+            transform: "translate(8px, -50%)",
+          }}
         >
           <div className="font-medium text-neutral-900 dark:text-neutral-50">
-            {pontos[hover].valor.toLocaleString("pt-BR")} {unidade}
+            {pontos[hover.indice].valor.toLocaleString("pt-BR")} {unidade}
           </div>
-          <div className="text-neutral-500 dark:text-neutral-400">{pontos[hover].rotulo}</div>
+          <div className="text-neutral-500 dark:text-neutral-400">{pontos[hover.indice].rotulo}</div>
         </div>
       )}
     </div>

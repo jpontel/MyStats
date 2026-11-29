@@ -6,6 +6,7 @@ import {
   obterTotaisPorDia,
   obterHistoricoPeso,
   obterSugestaoProximaRefeicao,
+  obterNomeUsuario,
 } from "@/lib/dados";
 import FiltroData from "@/components/FiltroData";
 import PainelMetas from "@/components/PainelMetas";
@@ -37,11 +38,12 @@ export default async function PaginaDashboard({ searchParams }: Props) {
   const dia = diaParam && diaParam <= hoje ? diaParam : hoje;
   const ehHoje = dia === hoje;
 
-  const [meta, refeicoesDoDia, totaisPorDia, historicoPeso] = await Promise.all([
+  const [meta, refeicoesDoDia, totaisPorDia, historicoPeso, nome] = await Promise.all([
     obterMetaAtiva(supabase, dia),
     obterRefeicoesDoDia(supabase, dia),
     obterTotaisPorDia(supabase, hoje, DIAS_GRAFICO),
     obterHistoricoPeso(supabase, hoje, DIAS_PESO),
+    obterNomeUsuario(supabase),
   ]);
 
   const totalCalorias = refeicoesDoDia.reduce((s, r) => s + Number(r.calorias), 0);
@@ -68,7 +70,7 @@ export default async function PaginaDashboard({ searchParams }: Props) {
   return (
     <main className="mx-auto max-w-5xl px-4 py-6 sm:py-10">
       <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-lg font-semibold text-[var(--ink)]">MyStats</h1>
+        <h1 className="text-lg font-semibold text-[var(--ink)]">Olá, {nome ?? "você"}!</h1>
         <BotaoSair />
       </div>
 
@@ -116,15 +118,6 @@ export default async function PaginaDashboard({ searchParams }: Props) {
             <GraficoPeso registros={historicoPeso} corSerie={AZUL} />
           </section>
 
-          <section className="rounded-md border px-3 py-2 text-sm" style={{ borderColor: "var(--glass-border)", color: "var(--ink-muted)" }}>
-            A visão semana-a-semana com treinos do Hevy ainda não está disponível aqui — o
-            dashboard web ainda não tem credencial própria do Hevy (ver docs/arquitetura-mystats.md,
-            seção 6). Por enquanto, essa visão continua só via Claude.
-          </section>
-
-          <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
-            Calorias e proteína são estimativas, lançadas a partir do que você conta no chat/WhatsApp.
-          </p>
         </div>
       </div>
     </main>

@@ -28,6 +28,12 @@ export type TotalDiario = {
   total_proteina_g: number;
 };
 
+/** Nome de exibição do dono logado (RLS já restringe à própria linha). */
+export async function obterNomeUsuario(supabase: SupabaseClient): Promise<string | null> {
+  const { data } = await supabase.from("usuario").select("nome").maybeSingle();
+  return data?.nome ?? null;
+}
+
 /** Meta ativa num dia: a de `vigente_desde` mais recente que seja <= esse dia. */
 export async function obterMetaAtiva(supabase: SupabaseClient, dia: string): Promise<Meta> {
   const { data } = await supabase

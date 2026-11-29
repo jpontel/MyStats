@@ -7,8 +7,8 @@ function formatarHora(horaDecimal: number): string {
 }
 
 /**
- * Sugestão de próxima refeição — forma de gota (não é vidro, é um conteúdo
- * diferente: dica, não fato registrado). Ver web/DESIGN.md.
+ * Sugestão de próxima refeição — painel sólido com gradiente (não é vidro,
+ * é um conteúdo diferente: dica, não fato registrado). Ver web/DESIGN.md.
  */
 export default function BolhaSugestao({ sugestao }: { sugestao: Sugestao }) {
   const { comidasTypicas, faltamCalorias, faltamProteina, horaAtual, pertoDeDormir } = sugestao;
@@ -16,11 +16,8 @@ export default function BolhaSugestao({ sugestao }: { sugestao: Sugestao }) {
 
   return (
     <div
-      className="relative p-6 text-white shadow-[0_12px_28px_rgba(255,138,76,0.25)]"
-      style={{
-        background: "linear-gradient(135deg, var(--sugestao), #ff6a3d)",
-        borderRadius: "60% 40% 55% 45% / 55% 45% 60% 40%",
-      }}
+      className="relative rounded-3xl p-6 text-white shadow-[0_12px_28px_rgba(255,138,76,0.25)]"
+      style={{ background: "linear-gradient(135deg, var(--sugestao), #ff6a3d)" }}
     >
       <p className="text-xs font-semibold text-white/80">Por volta de {formatarHora(horaAtual)}</p>
 
