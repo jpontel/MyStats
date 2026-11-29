@@ -50,7 +50,7 @@
 
 :root {
   /* MyStats — tokens de design (ver web/DESIGN.md) */
-  --bg-gradient: linear-gradient(180deg, #eaf6fb 0%, #ffffff 60%);
+  --bg-gradient: linear-gradient(180deg, #eaf1e6 0%, #ffffff 60%);
   --glass-surface: rgba(255, 255, 255, 0.55);
   --glass-border: rgba(255, 255, 255, 0.8);
   --ink: #0f2a3d;
@@ -96,7 +96,7 @@
 
 @media (prefers-color-scheme: dark) {
  :root {
-  --bg-gradient: linear-gradient(180deg, #07131c 0%, #0c1e2b 60%);
+  --bg-gradient: linear-gradient(180deg, #0f160d 0%, #131d10 60%);
   --glass-surface: rgba(16, 38, 54, 0.55);
   --glass-border: rgba(255, 255, 255, 0.12);
   --ink: #eaf6fb;
