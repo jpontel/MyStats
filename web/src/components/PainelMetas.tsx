@@ -12,11 +12,7 @@ const AZUL_TRILHA = "rgba(30,143,213,0.18)";
 const VERDE = "#2FAE66";
 const VERDE_TRILHA = "rgba(47,174,102,0.18)";
 
-/**
- * Painel de vidro do resumo do dia — o ÚNICO momento "bold" da página
- * (ver web/DESIGN.md). Brilho diagonal sutil no canto superior esquerdo.
- */
-export default function PainelMetas({ totalCalorias, metaCalorias, totalProteina, metaProteina }: Props) {
+function PainelVidro({ children }: { children: React.ReactNode }) {
   return (
     <div
       className="relative overflow-hidden rounded-[32px] border p-6 shadow-[0_8px_30px_rgba(30,143,213,0.12)] backdrop-blur-xl sm:p-8"
@@ -26,7 +22,19 @@ export default function PainelMetas({ totalCalorias, metaCalorias, totalProteina
         className="pointer-events-none absolute -top-16 -left-16 h-48 w-48 rounded-full opacity-40 blur-2xl"
         style={{ background: "radial-gradient(circle, white 0%, transparent 70%)" }}
       />
-      <div className="relative grid grid-cols-1 gap-6 sm:grid-cols-2">
+      <div className="relative">{children}</div>
+    </div>
+  );
+}
+
+/**
+ * Dois painéis de vidro separados (calorias/proteína) — o ÚNICO momento
+ * "bold" da página (ver web/DESIGN.md). Brilho diagonal sutil em cada um.
+ */
+export default function PainelMetas({ totalCalorias, metaCalorias, totalProteina, metaProteina }: Props) {
+  return (
+    <div className="space-y-4">
+      <PainelVidro>
         <BarraProgresso
           rotulo="Calorias"
           atual={totalCalorias}
@@ -35,6 +43,8 @@ export default function PainelMetas({ totalCalorias, metaCalorias, totalProteina
           corCheia={AZUL}
           corTrilha={AZUL_TRILHA}
         />
+      </PainelVidro>
+      <PainelVidro>
         <BarraProgresso
           rotulo="Proteína"
           atual={totalProteina}
@@ -43,7 +53,7 @@ export default function PainelMetas({ totalCalorias, metaCalorias, totalProteina
           corCheia={VERDE}
           corTrilha={VERDE_TRILHA}
         />
-      </div>
+      </PainelVidro>
     </div>
   );
 }
