@@ -20,7 +20,7 @@ import SecaoGrafico from "@/components/SecaoGrafico";
 import ControleOcultar from "@/components/ControleOcultar";
 import RestaurarGraficos from "@/components/RestaurarGraficos";
 import CardColapsavel from "@/components/CardColapsavel";
-import PainelCartoes from "@/components/PainelCartoes";
+import PainelCartoesDuasColunas from "@/components/PainelCartoesDuasColunas";
 import { ConfiguracaoGraficosProvider } from "@/lib/configuracao-graficos";
 
 const DIAS_GRAFICO = 7;
@@ -102,105 +102,101 @@ export default async function PaginaDashboard({ searchParams }: Props) {
         )}
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[360px_1fr]">
-          <div className="lg:sticky lg:top-10 lg:self-start">
-            <PainelCartoes
-              cartoes={[
-                {
-                  id: "meta-calorias",
-                  node: (
-                    <ControleOcultar id="meta-calorias" titulo="Calorias">
-                      <PainelMetaUnica
-                        rotulo="Calorias"
-                        atual={totalCalorias}
-                        meta={meta?.meta_calorias ?? 0}
-                        unidade="kcal"
-                        corCheia={AZUL}
-                        corTrilha={AZUL_TRILHA}
-                      />
-                    </ControleOcultar>
-                  ),
-                },
-                {
-                  id: "meta-proteina",
-                  node: (
-                    <ControleOcultar id="meta-proteina" titulo="Proteína">
-                      <PainelMetaUnica
-                        rotulo="Proteína"
-                        atual={totalProteina}
-                        meta={meta?.meta_proteina_g ?? 0}
-                        unidade="g"
-                        corCheia={VERDE}
-                        corTrilha={VERDE_TRILHA}
-                      />
-                    </ControleOcultar>
-                  ),
-                },
-                ...(sugestao
-                  ? [
-                      {
-                        id: "sugestao",
-                        node: (
-                          <ControleOcultar id="sugestao" titulo="Sugestão de refeição">
-                            <BolhaSugestao sugestao={sugestao} />
-                          </ControleOcultar>
-                        ),
-                      },
-                    ]
-                  : []),
-              ]}
-            />
-          </div>
+          <PainelCartoesDuasColunas
+            classNameEsquerda="lg:sticky lg:top-10 lg:self-start"
+            colEsquerda={[
+              {
+                id: "meta-calorias",
+                node: (
+                  <ControleOcultar id="meta-calorias" titulo="Calorias">
+                    <PainelMetaUnica
+                      rotulo="Calorias"
+                      atual={totalCalorias}
+                      meta={meta?.meta_calorias ?? 0}
+                      unidade="kcal"
+                      corCheia={AZUL}
+                      corTrilha={AZUL_TRILHA}
+                    />
+                  </ControleOcultar>
+                ),
+              },
+              {
+                id: "meta-proteina",
+                node: (
+                  <ControleOcultar id="meta-proteina" titulo="Proteína">
+                    <PainelMetaUnica
+                      rotulo="Proteína"
+                      atual={totalProteina}
+                      meta={meta?.meta_proteina_g ?? 0}
+                      unidade="g"
+                      corCheia={VERDE}
+                      corTrilha={VERDE_TRILHA}
+                    />
+                  </ControleOcultar>
+                ),
+              },
+              ...(sugestao
+                ? [
+                    {
+                      id: "sugestao",
+                      node: (
+                        <ControleOcultar id="sugestao" titulo="Sugestão de refeição">
+                          <BolhaSugestao sugestao={sugestao} />
+                        </ControleOcultar>
+                      ),
+                    },
+                  ]
+                : []),
+            ]}
+            colDireita={[
+              {
+                id: "refeicoes",
+                node: (
+                  <CardColapsavel titulo="Refeições">
+                    <ListaRefeicoes refeicoes={refeicoesDoDia} />
+                  </CardColapsavel>
+                ),
+              },
+              {
+                id: "calorias",
+                node: (
+                  <SecaoGrafico id="calorias" titulo="Calorias">
+                    <GraficoBarras
+                      pontos={pontosCalorias}
+                      meta={meta?.meta_calorias}
+                      corSerie={AZUL}
+                      unidade="kcal"
+                    />
+                  </SecaoGrafico>
+                ),
+              },
+              {
+                id: "proteina",
+                node: (
+                  <SecaoGrafico id="proteina" titulo="Proteínas">
+                    <GraficoBarras
+                      pontos={pontosProteina}
+                      meta={meta?.meta_proteina_g}
+                      corSerie={VERDE}
+                      unidade="g"
+                    />
+                  </SecaoGrafico>
+                ),
+              },
+              {
+                id: "peso",
+                node: (
+                  <SecaoGrafico id="peso" titulo="Peso">
+                    <GraficoPeso registros={historicoPeso} corSerie={AZUL} />
+                  </SecaoGrafico>
+                ),
+              },
+            ]}
+          />
+        </div>
 
-          <div className="space-y-6">
-            <PainelCartoes
-              cartoes={[
-                {
-                  id: "refeicoes",
-                  node: (
-                    <CardColapsavel titulo="Refeições">
-                      <ListaRefeicoes refeicoes={refeicoesDoDia} />
-                    </CardColapsavel>
-                  ),
-                },
-                {
-                  id: "calorias",
-                  node: (
-                    <SecaoGrafico id="calorias" titulo="Calorias">
-                      <GraficoBarras
-                        pontos={pontosCalorias}
-                        meta={meta?.meta_calorias}
-                        corSerie={AZUL}
-                        unidade="kcal"
-                      />
-                    </SecaoGrafico>
-                  ),
-                },
-                {
-                  id: "proteina",
-                  node: (
-                    <SecaoGrafico id="proteina" titulo="Proteínas">
-                      <GraficoBarras
-                        pontos={pontosProteina}
-                        meta={meta?.meta_proteina_g}
-                        corSerie={VERDE}
-                        unidade="g"
-                      />
-                    </SecaoGrafico>
-                  ),
-                },
-                {
-                  id: "peso",
-                  node: (
-                    <SecaoGrafico id="peso" titulo="Peso">
-                      <GraficoPeso registros={historicoPeso} corSerie={AZUL} />
-                    </SecaoGrafico>
-                  ),
-                },
-              ]}
-            />
-
-            <RestaurarGraficos graficos={GRAFICOS} />
-          </div>
+        <div className="mt-6">
+          <RestaurarGraficos graficos={GRAFICOS} />
         </div>
       </main>
     </ConfiguracaoGraficosProvider>

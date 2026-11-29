@@ -72,10 +72,10 @@ export default function ListaRefeicoes({ refeicoes }: { refeicoes: Refeicao[] })
                   <MoreVertical className="size-4" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                  <DropdownMenuItem onSelect={() => setEmEdicao(r)}>
+                  <DropdownMenuItem onClick={() => setEmEdicao(r)}>
                     <Pencil className="size-4" /> Editar
                   </DropdownMenuItem>
-                  <DropdownMenuItem variant="destructive" onSelect={() => setEmRemocao(r)}>
+                  <DropdownMenuItem variant="destructive" onClick={() => setEmRemocao(r)}>
                     <Trash2 className="size-4" /> Remover
                   </DropdownMenuItem>
                 </DropdownMenuContent>

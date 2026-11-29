@@ -21,10 +21,12 @@ export default function CartaoArrastavel({ id, children }: { id: string; childre
         opacity: isDragging ? 0.5 : 1,
       }}
       // Segurar apertado arrasta (delay + tolerance na ativação do sensor —
-      // ver PainelCartoes); um toque/clique rápido continua colapsando o card
-      // normalmente, e um swipe de scroll comum cancela a ativação antes do
-      // delay (por isso NÃO travamos touch-action aqui: senão o scroll do
-      // celular quebraria ao tocar em qualquer card com o modo ligado).
+      // ver PainelCartoesDuasColunas); um toque/clique rápido continua
+      // colapsando o card normalmente, e um swipe de scroll comum cancela a
+      // ativação antes do delay (por isso NÃO travamos touch-action aqui:
+      // senão o scroll do celular quebraria ao tocar num card com o modo
+      // ligado). Opacity baixa aqui é só o placeholder na posição original —
+      // o "ghost" que segue o dedo/mouse é o DragOverlay (largura travada).
       {...(modoEdicao ? { ...attributes, ...listeners } : {})}
       className={modoEdicao ? "cursor-grab active:cursor-grabbing" : undefined}
     >
