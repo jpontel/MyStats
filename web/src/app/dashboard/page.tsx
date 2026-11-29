@@ -18,18 +18,18 @@ import BotaoSair from "@/components/BotaoSair";
 import BotaoConfiguracoes from "@/components/BotaoConfiguracoes";
 import SecaoGrafico from "@/components/SecaoGrafico";
 import RestaurarGraficos from "@/components/RestaurarGraficos";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import CardColapsavel from "@/components/CardColapsavel";
 import { ConfiguracaoGraficosProvider } from "@/lib/configuracao-graficos";
 
 const AZUL = "#1E8FD5";
 const VERDE = "#2FAE66";
 
-const DIAS_GRAFICO = 14;
+const DIAS_GRAFICO = 7;
 const DIAS_PESO = 60;
 
 const GRAFICOS = [
-  { id: "calorias", titulo: "Calorias por dia" },
-  { id: "proteina", titulo: "Proteína por dia" },
+  { id: "calorias", titulo: "Calorias" },
+  { id: "proteina", titulo: "Proteínas" },
   { id: "peso", titulo: "Peso" },
 ];
 
@@ -52,7 +52,7 @@ export default async function PaginaDashboard({ searchParams }: Props) {
   const [meta, refeicoesDoDia, totaisPorDia, historicoPeso, nome] = await Promise.all([
     obterMetaAtiva(supabase, dia),
     obterRefeicoesDoDia(supabase, dia),
-    obterTotaisPorDia(supabase, hoje, DIAS_GRAFICO),
+    obterTotaisPorDia(supabase, dia, DIAS_GRAFICO),
     obterHistoricoPeso(supabase, hoje, DIAS_PESO),
     obterNomeUsuario(supabase),
   ]);
@@ -111,25 +111,15 @@ export default async function PaginaDashboard({ searchParams }: Props) {
           </div>
 
           <div className="space-y-6">
-            <Card
-              className="rounded-2xl border backdrop-blur-xl"
-              style={{ background: "var(--glass-surface)", borderColor: "var(--glass-border)" }}
-            >
-              <CardHeader>
-                <CardTitle style={{ color: "var(--ink)" }}>
-                  {ehHoje ? "Refeições de hoje" : "Refeições do dia"}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ListaRefeicoes refeicoes={refeicoesDoDia} />
-              </CardContent>
-            </Card>
+            <CardColapsavel titulo="Refeições">
+              <ListaRefeicoes refeicoes={refeicoesDoDia} />
+            </CardColapsavel>
 
-            <SecaoGrafico id="calorias" titulo="Calorias por dia">
+            <SecaoGrafico id="calorias" titulo="Calorias">
               <GraficoBarras pontos={pontosCalorias} meta={meta?.meta_calorias} corSerie={AZUL} unidade="kcal" />
             </SecaoGrafico>
 
-            <SecaoGrafico id="proteina" titulo="Proteína por dia">
+            <SecaoGrafico id="proteina" titulo="Proteínas">
               <GraficoBarras pontos={pontosProteina} meta={meta?.meta_proteina_g} corSerie={VERDE} unidade="g" />
             </SecaoGrafico>
 

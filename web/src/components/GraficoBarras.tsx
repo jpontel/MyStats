@@ -42,16 +42,26 @@ export default function GraficoBarras({ pontos, meta, corSerie, unidade, altura 
           className="text-neutral-200 dark:text-neutral-800"
         />
         {meta !== undefined && (
-          <line
-            x1={margemEsq}
-            y1={y(meta)}
-            x2={largura - margemDir}
-            y2={y(meta)}
-            stroke="currentColor"
-            strokeWidth={1}
-            strokeDasharray="4 3"
-            className="text-neutral-400 dark:text-neutral-600"
-          />
+          <>
+            <line
+              x1={margemEsq}
+              y1={y(meta)}
+              x2={largura - margemDir}
+              y2={y(meta)}
+              stroke="currentColor"
+              strokeWidth={1}
+              strokeDasharray="4 3"
+              className="text-neutral-400 dark:text-neutral-600"
+            />
+            <text
+              x={margemEsq}
+              y={Math.max(10, y(meta) - 6)}
+              fontSize={10}
+              className="fill-neutral-500 dark:fill-neutral-400"
+            >
+              Meta: {meta.toLocaleString("pt-BR")} {unidade}
+            </text>
+          </>
         )}
         {pontos.map((p, i) => {
           const x = margemEsq + i * passo + (passo - larguraBarra) / 2;

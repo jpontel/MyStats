@@ -60,15 +60,15 @@ export async function obterRefeicoesDoDia(
   return data ?? [];
 }
 
-/** Totais de calorias/proteína por dia, dos últimos `dias` dias (inclui hoje). */
+/** Totais de calorias/proteína por dia, `dias` dias terminando em `diaAncora` (inclui). */
 export async function obterTotaisPorDia(
   supabase: SupabaseClient,
-  hoje: string,
+  diaAncora: string,
   dias: number,
 ): Promise<TotalDiario[]> {
-  const diaInicio = diasAtras(hoje, dias - 1);
+  const diaInicio = diasAtras(diaAncora, dias - 1);
   const { inicio } = limitesDoDia(diaInicio);
-  const { fim } = limitesDoDia(hoje);
+  const { fim } = limitesDoDia(diaAncora);
 
   const { data } = await supabase
     .from("refeicao")
@@ -89,7 +89,7 @@ export async function obterTotaisPorDia(
 
   const resultado: TotalDiario[] = [];
   for (let i = dias - 1; i >= 0; i--) {
-    const d = diasAtras(hoje, i);
+    const d = diasAtras(diaAncora, i);
     const v = porDia.get(d) ?? { calorias: 0, proteina: 0 };
     resultado.push({ dia: d, total_calorias: v.calorias, total_proteina_g: v.proteina });
   }
