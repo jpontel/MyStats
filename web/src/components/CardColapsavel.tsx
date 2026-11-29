@@ -20,7 +20,7 @@ export default function CardColapsavel({ titulo, acoesExtras, children }: Props)
   return (
     <Card className="rounded-2xl border backdrop-blur-xl" style={ESTILO_VIDRO}>
       <CardHeader
-        className="cursor-pointer select-none"
+        className="cursor-pointer select-none rounded-t-2xl ring-1 ring-transparent transition-colors hover:ring-[var(--glass-border)] active:ring-[var(--glass-border)]"
         onClick={() => setAberto((v) => !v)}
         role="button"
         aria-expanded={aberto}
