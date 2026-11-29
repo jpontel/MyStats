@@ -4,6 +4,9 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { criarClienteNavegador } from "@/lib/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export default function PaginaLogin() {
   const router = useRouter();
@@ -28,42 +31,39 @@ export default function PaginaLogin() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-neutral-50 px-4 dark:bg-neutral-950">
+    <main className="flex min-h-screen items-center justify-center px-4">
       <form
         onSubmit={entrar}
-        className="w-full max-w-sm rounded-xl border border-neutral-200 bg-white p-8 shadow-sm dark:border-neutral-800 dark:bg-neutral-900"
+        className="w-full max-w-sm space-y-4 rounded-[32px] border p-8 shadow-[0_8px_30px_rgba(30,143,213,0.12)] backdrop-blur-xl"
+        style={{ background: "var(--glass-surface)", borderColor: "var(--glass-border)" }}
       >
-        <h1 className="mb-6 text-xl font-semibold text-neutral-900 dark:text-neutral-50">
+        <h1 className="mb-2 text-xl font-semibold" style={{ color: "var(--ink)" }}>
           MyStats
         </h1>
-        <label className="mb-1 block text-sm text-neutral-600 dark:text-neutral-400">
-          E-mail
-        </label>
-        <input
-          type="email"
-          required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className="mb-4 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-neutral-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-50"
-        />
-        <label className="mb-1 block text-sm text-neutral-600 dark:text-neutral-400">
-          Senha
-        </label>
-        <input
-          type="password"
-          required
-          value={senha}
-          onChange={(e) => setSenha(e.target.value)}
-          className="mb-4 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-neutral-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-50"
-        />
-        {erro && <p className="mb-4 text-sm text-red-600 dark:text-red-400">{erro}</p>}
-        <button
-          type="submit"
-          disabled={carregando}
-          className="w-full rounded-md bg-neutral-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-60 dark:bg-neutral-50 dark:text-neutral-900"
-        >
+        <div className="space-y-1.5">
+          <Label htmlFor="email">E-mail</Label>
+          <Input
+            id="email"
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="senha">Senha</Label>
+          <Input
+            id="senha"
+            type="password"
+            required
+            value={senha}
+            onChange={(e) => setSenha(e.target.value)}
+          />
+        </div>
+        {erro && <p className="text-sm" style={{ color: "var(--perigo)" }}>{erro}</p>}
+        <Button type="submit" disabled={carregando} className="w-full">
           {carregando ? "Entrando…" : "Entrar"}
-        </button>
+        </Button>
       </form>
     </main>
   );

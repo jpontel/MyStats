@@ -90,6 +90,74 @@ export async function obterTotaisPorDia(
   return resultado;
 }
 
+export type Sugestao = {
+  horaAtual: number;
+  comidasTypicas: string[];
+  faltamCalorias: number;
+  faltamProteina: number;
+  pertoDeDormir: boolean;
+};
+
+const JANELA_HORA = 1.5; // horas de tolerância pra achar refeições "no mesmo horário"
+const DIAS_HISTORICO = 30;
+const HORA_ROTINA_DORMIR = 22; // a partir daqui, sugestão considera que é tarde
+
+/** Hora do dia em America/Sao_Paulo como fração decimal (14h30 → 14.5). */
+function horaDecimalSaoPaulo(data: Date): number {
+  const partes = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "America/Sao_Paulo",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(data);
+  const hora = Number(partes.find((p) => p.type === "hour")?.value ?? 0);
+  const minuto = Number(partes.find((p) => p.type === "minute")?.value ?? 0);
+  return hora + minuto / 60;
+}
+
+/**
+ * Sugestão de próxima refeição: cruza (1) o que falta de calorias/proteína
+ * pra meta de hoje com (2) o que a pessoa costuma comer neste horário,
+ * olhando o histórico dos últimos 30 dias. Heurística simples de propósito
+ * (YAGNI) — sem ML, só frequência de descrição num intervalo de horário.
+ */
+export async function obterSugestaoProximaRefeicao(
+  supabase: SupabaseClient,
+  hoje: string,
+  faltamCalorias: number,
+  faltamProteina: number,
+): Promise<Sugestao> {
+  const horaAtual = horaDecimalSaoPaulo(new Date());
+
+  const diaInicio = diasAtras(hoje, DIAS_HISTORICO);
+  const { data } = await supabase
+    .from("refeicao")
+    .select("registrado_em, descricao")
+    .gte("registrado_em", `${diaInicio}T00:00:00-03:00`)
+    .lt("registrado_em", `${hoje}T00:00:00-03:00`);
+
+  const contagem = new Map<string, number>();
+  for (const linha of data ?? []) {
+    const horaLinha = horaDecimalSaoPaulo(new Date(linha.registrado_em));
+    if (Math.abs(horaLinha - horaAtual) <= JANELA_HORA) {
+      contagem.set(linha.descricao, (contagem.get(linha.descricao) ?? 0) + 1);
+    }
+  }
+
+  const comidasTypicas = [...contagem.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 2)
+    .map(([descricao]) => descricao);
+
+  return {
+    horaAtual,
+    comidasTypicas,
+    faltamCalorias: Math.max(0, Math.round(faltamCalorias)),
+    faltamProteina: Math.max(0, Math.round(faltamProteina)),
+    pertoDeDormir: horaAtual >= HORA_ROTINA_DORMIR || horaAtual < 4,
+  };
+}
+
 export async function obterHistoricoPeso(
   supabase: SupabaseClient,
   hoje: string,

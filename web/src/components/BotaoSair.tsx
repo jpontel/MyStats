@@ -17,7 +17,8 @@ export default function BotaoSair() {
   return (
     <button
       onClick={sair}
-      className="text-sm text-neutral-500 underline-offset-2 hover:underline dark:text-neutral-400"
+      className="text-sm underline-offset-2 hover:underline"
+      style={{ color: "var(--ink-muted)" }}
     >
       Sair
     </button>
