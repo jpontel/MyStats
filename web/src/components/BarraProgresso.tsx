@@ -12,14 +12,9 @@ export default function BarraProgresso({ rotulo, atual, meta, unidade, corCheia,
 
   return (
     <div>
-      <div className="mb-1 flex items-baseline justify-between">
-        <span className="text-sm font-semibold" style={{ color: "var(--ink)" }}>
-          {rotulo}
-        </span>
-        <span className="text-sm" style={{ color: "var(--ink-muted)" }}>
-          {Math.round(percentual)}% da meta
-        </span>
-      </div>
+      <span className="text-sm font-semibold" style={{ color: "var(--ink)" }}>
+        {rotulo}
+      </span>
       <div className="text-3xl font-bold" style={{ color: "var(--ink)" }}>
         {atual.toLocaleString("pt-BR")}
       </div>
@@ -31,6 +26,9 @@ export default function BarraProgresso({ rotulo, atual, meta, unidade, corCheia,
           className="h-full rounded-full transition-all"
           style={{ width: `${percentual}%`, backgroundColor: corCheia }}
         />
+      </div>
+      <div className="mt-1 text-[11px]" style={{ color: "var(--ink-muted)" }}>
+        {Math.round(percentual)}% da meta
       </div>
     </div>
   );

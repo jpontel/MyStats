@@ -2,7 +2,15 @@
 
 import { createContext, useContext, useState } from "react";
 
-export const ORDEM_PADRAO = ["refeicoes", "calorias", "proteina", "peso"];
+export const ORDEM_PADRAO = [
+  "meta-calorias",
+  "meta-proteina",
+  "sugestao",
+  "refeicoes",
+  "calorias",
+  "proteina",
+  "peso",
+];
 
 type ConfiguracaoGraficos = {
   ocultos: Set<string>;

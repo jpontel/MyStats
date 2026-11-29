@@ -9,7 +9,7 @@ import {
   obterNomeUsuario,
 } from "@/lib/dados";
 import FiltroData from "@/components/FiltroData";
-import PainelMetas from "@/components/PainelMetas";
+import { PainelMetaUnica, AZUL, AZUL_TRILHA, VERDE, VERDE_TRILHA } from "@/components/PainelMetas";
 import BolhaSugestao from "@/components/BolhaSugestao";
 import ListaRefeicoes from "@/components/ListaRefeicoes";
 import GraficoBarras from "@/components/GraficoBarras";
@@ -17,20 +17,21 @@ import GraficoPeso from "@/components/GraficoPeso";
 import BotaoSair from "@/components/BotaoSair";
 import BotaoConfiguracoes from "@/components/BotaoConfiguracoes";
 import SecaoGrafico from "@/components/SecaoGrafico";
+import ControleOcultar from "@/components/ControleOcultar";
 import RestaurarGraficos from "@/components/RestaurarGraficos";
 import CardColapsavel from "@/components/CardColapsavel";
 import PainelCartoes from "@/components/PainelCartoes";
 import { ConfiguracaoGraficosProvider } from "@/lib/configuracao-graficos";
 
-const AZUL = "#1E8FD5";
-const VERDE = "#2FAE66";
-
 const DIAS_GRAFICO = 7;
 const DIAS_PESO = 60;
 
 const GRAFICOS = [
-  { id: "calorias", titulo: "Calorias" },
-  { id: "proteina", titulo: "Proteínas" },
+  { id: "meta-calorias", titulo: "Resumo de calorias" },
+  { id: "meta-proteina", titulo: "Resumo de proteína" },
+  { id: "sugestao", titulo: "Sugestão de refeição" },
+  { id: "calorias", titulo: "Calorias por dia" },
+  { id: "proteina", titulo: "Proteínas por dia" },
   { id: "peso", titulo: "Peso" },
 ];
 
@@ -101,14 +102,53 @@ export default async function PaginaDashboard({ searchParams }: Props) {
         )}
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[360px_1fr]">
-          <div className="space-y-6 lg:sticky lg:top-10 lg:self-start">
-            <PainelMetas
-              totalCalorias={totalCalorias}
-              metaCalorias={meta?.meta_calorias ?? 0}
-              totalProteina={totalProteina}
-              metaProteina={meta?.meta_proteina_g ?? 0}
+          <div className="lg:sticky lg:top-10 lg:self-start">
+            <PainelCartoes
+              cartoes={[
+                {
+                  id: "meta-calorias",
+                  node: (
+                    <ControleOcultar id="meta-calorias" titulo="Calorias">
+                      <PainelMetaUnica
+                        rotulo="Calorias"
+                        atual={totalCalorias}
+                        meta={meta?.meta_calorias ?? 0}
+                        unidade="kcal"
+                        corCheia={AZUL}
+                        corTrilha={AZUL_TRILHA}
+                      />
+                    </ControleOcultar>
+                  ),
+                },
+                {
+                  id: "meta-proteina",
+                  node: (
+                    <ControleOcultar id="meta-proteina" titulo="Proteína">
+                      <PainelMetaUnica
+                        rotulo="Proteína"
+                        atual={totalProteina}
+                        meta={meta?.meta_proteina_g ?? 0}
+                        unidade="g"
+                        corCheia={VERDE}
+                        corTrilha={VERDE_TRILHA}
+                      />
+                    </ControleOcultar>
+                  ),
+                },
+                ...(sugestao
+                  ? [
+                      {
+                        id: "sugestao",
+                        node: (
+                          <ControleOcultar id="sugestao" titulo="Sugestão de refeição">
+                            <BolhaSugestao sugestao={sugestao} />
+                          </ControleOcultar>
+                        ),
+                      },
+                    ]
+                  : []),
+              ]}
             />
-            {sugestao && <BolhaSugestao sugestao={sugestao} />}
           </div>
 
           <div className="space-y-6">
