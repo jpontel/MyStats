@@ -19,6 +19,7 @@ import BotaoConfiguracoes from "@/components/BotaoConfiguracoes";
 import SecaoGrafico from "@/components/SecaoGrafico";
 import RestaurarGraficos from "@/components/RestaurarGraficos";
 import CardColapsavel from "@/components/CardColapsavel";
+import PainelCartoes from "@/components/PainelCartoes";
 import { ConfiguracaoGraficosProvider } from "@/lib/configuracao-graficos";
 
 const AZUL = "#1E8FD5";
@@ -111,21 +112,52 @@ export default async function PaginaDashboard({ searchParams }: Props) {
           </div>
 
           <div className="space-y-6">
-            <CardColapsavel titulo="Refeições">
-              <ListaRefeicoes refeicoes={refeicoesDoDia} />
-            </CardColapsavel>
-
-            <SecaoGrafico id="calorias" titulo="Calorias">
-              <GraficoBarras pontos={pontosCalorias} meta={meta?.meta_calorias} corSerie={AZUL} unidade="kcal" />
-            </SecaoGrafico>
-
-            <SecaoGrafico id="proteina" titulo="Proteínas">
-              <GraficoBarras pontos={pontosProteina} meta={meta?.meta_proteina_g} corSerie={VERDE} unidade="g" />
-            </SecaoGrafico>
-
-            <SecaoGrafico id="peso" titulo="Peso">
-              <GraficoPeso registros={historicoPeso} corSerie={AZUL} />
-            </SecaoGrafico>
+            <PainelCartoes
+              cartoes={[
+                {
+                  id: "refeicoes",
+                  node: (
+                    <CardColapsavel titulo="Refeições">
+                      <ListaRefeicoes refeicoes={refeicoesDoDia} />
+                    </CardColapsavel>
+                  ),
+                },
+                {
+                  id: "calorias",
+                  node: (
+                    <SecaoGrafico id="calorias" titulo="Calorias">
+                      <GraficoBarras
+                        pontos={pontosCalorias}
+                        meta={meta?.meta_calorias}
+                        corSerie={AZUL}
+                        unidade="kcal"
+                      />
+                    </SecaoGrafico>
+                  ),
+                },
+                {
+                  id: "proteina",
+                  node: (
+                    <SecaoGrafico id="proteina" titulo="Proteínas">
+                      <GraficoBarras
+                        pontos={pontosProteina}
+                        meta={meta?.meta_proteina_g}
+                        corSerie={VERDE}
+                        unidade="g"
+                      />
+                    </SecaoGrafico>
+                  ),
+                },
+                {
+                  id: "peso",
+                  node: (
+                    <SecaoGrafico id="peso" titulo="Peso">
+                      <GraficoPeso registros={historicoPeso} corSerie={AZUL} />
+                    </SecaoGrafico>
+                  ),
+                },
+              ]}
+            />
 
             <RestaurarGraficos graficos={GRAFICOS} />
           </div>
