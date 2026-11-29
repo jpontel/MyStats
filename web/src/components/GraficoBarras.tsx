@@ -13,7 +13,7 @@ type Props = {
 };
 
 /** Gráfico de barras de série única — sem legenda (dataviz: 1 série não precisa). */
-export default function GraficoBarras({ pontos, meta, corSerie, unidade, altura = 180 }: Props) {
+export default function GraficoBarras({ pontos, meta, corSerie, unidade, altura = 200 }: Props) {
   const [hover, setHover] = useState<{ indice: number; xBorda: number; yTopo: number } | null>(null);
 
   const maiorValor = Math.max(...pontos.map((p) => p.valor), meta ?? 0, 1);
@@ -21,7 +21,7 @@ export default function GraficoBarras({ pontos, meta, corSerie, unidade, altura 
   const largura = 600;
   const margemEsq = 8;
   const margemDir = 8;
-  const alturaUtil = altura - 28;
+  const alturaUtil = altura - 36;
   const larguraUtil = largura - margemEsq - margemDir;
   const passo = larguraUtil / pontos.length;
   const larguraBarra = Math.min(24, passo - 6);
@@ -55,8 +55,8 @@ export default function GraficoBarras({ pontos, meta, corSerie, unidade, altura 
             />
             <text
               x={margemEsq}
-              y={Math.max(10, y(meta) - 6)}
-              fontSize={10}
+              y={Math.max(13, y(meta) - 7)}
+              fontSize={13}
               className="fill-neutral-500 dark:fill-neutral-400"
             >
               Meta: {meta.toLocaleString("pt-BR")} {unidade}
@@ -94,7 +94,7 @@ export default function GraficoBarras({ pontos, meta, corSerie, unidade, altura 
                 x={x + larguraBarra / 2}
                 y={altura - 6}
                 textAnchor="middle"
-                fontSize={10}
+                fontSize={13}
                 className="fill-neutral-500 dark:fill-neutral-400"
               >
                 {p.rotulo}
@@ -105,7 +105,7 @@ export default function GraficoBarras({ pontos, meta, corSerie, unidade, altura 
       </svg>
       {hover !== null && (
         <div
-          className="pointer-events-none absolute whitespace-nowrap rounded-md border border-neutral-200 bg-white px-2 py-1 text-xs shadow-sm dark:border-neutral-700 dark:bg-neutral-900"
+          className="pointer-events-none absolute whitespace-nowrap rounded-md border border-neutral-200 bg-white px-2.5 py-1.5 text-sm shadow-sm dark:border-neutral-700 dark:bg-neutral-900"
           style={{
             left: `${(hover.xBorda / largura) * 100}%`,
             top: `${(hover.yTopo / altura) * 100}%`,

@@ -53,7 +53,7 @@ export default function GraficoPeso({ registros, corSerie, altura = 160 }: Props
       </svg>
       {hover !== null && (
         <div
-          className="pointer-events-none absolute -top-2 -translate-y-full rounded-md border border-neutral-200 bg-white px-2 py-1 text-xs shadow-sm dark:border-neutral-700 dark:bg-neutral-900"
+          className="pointer-events-none absolute -top-2 -translate-y-full rounded-md border border-neutral-200 bg-white px-2.5 py-1.5 text-sm shadow-sm dark:border-neutral-700 dark:bg-neutral-900"
           style={{ left: `${(x(hover) / largura) * 100}%`, transform: "translate(-50%, -100%)" }}
         >
           <div className="font-medium text-neutral-900 dark:text-neutral-50">
