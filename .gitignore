@@ -1,0 +1,7 @@
+.env.local
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+node_modules/
+.mcp.json
