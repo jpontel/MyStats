@@ -15,12 +15,23 @@ import ListaRefeicoes from "@/components/ListaRefeicoes";
 import GraficoBarras from "@/components/GraficoBarras";
 import GraficoPeso from "@/components/GraficoPeso";
 import BotaoSair from "@/components/BotaoSair";
+import BotaoConfiguracoes from "@/components/BotaoConfiguracoes";
+import SecaoGrafico from "@/components/SecaoGrafico";
+import RestaurarGraficos from "@/components/RestaurarGraficos";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ConfiguracaoGraficosProvider } from "@/lib/configuracao-graficos";
 
 const AZUL = "#1E8FD5";
 const VERDE = "#2FAE66";
 
 const DIAS_GRAFICO = 14;
 const DIAS_PESO = 60;
+
+const GRAFICOS = [
+  { id: "calorias", titulo: "Calorias por dia" },
+  { id: "proteina", titulo: "Proteína por dia" },
+  { id: "peso", titulo: "Peso" },
+];
 
 function formatarDiaCurto(iso: string): string {
   const [, mes, dia] = iso.split("-");
@@ -68,58 +79,68 @@ export default async function PaginaDashboard({ searchParams }: Props) {
   }));
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-6 sm:py-10">
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-lg font-semibold text-[var(--ink)]">Olá, {nome ?? "você"}!</h1>
-        <BotaoSair />
-      </div>
-
-      <div className="mb-6">
-        <FiltroData dia={dia} hoje={hoje} />
-      </div>
-
-      {!meta && (
-        <p className="mb-6 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-800">
-          Nenhuma meta definida ainda.
-        </p>
-      )}
-
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[360px_1fr]">
-        <div className="space-y-6 lg:sticky lg:top-10 lg:self-start">
-          <PainelMetas
-            totalCalorias={totalCalorias}
-            metaCalorias={meta?.meta_calorias ?? 0}
-            totalProteina={totalProteina}
-            metaProteina={meta?.meta_proteina_g ?? 0}
-          />
-          {sugestao && <BolhaSugestao sugestao={sugestao} />}
+    <ConfiguracaoGraficosProvider>
+      <main className="mx-auto max-w-5xl px-4 py-6 sm:py-10">
+        <div className="mb-6 flex items-center justify-between">
+          <h1 className="text-lg font-semibold text-[var(--ink)]">Olá, {nome ?? "você"}!</h1>
+          <div className="flex items-center gap-2">
+            <BotaoConfiguracoes />
+            <BotaoSair />
+          </div>
         </div>
 
-        <div className="space-y-10">
-          <section>
-            <h2 className="mb-3 text-sm font-semibold text-[var(--ink)]">
-              {ehHoje ? "Refeições de hoje" : "Refeições do dia"}
-            </h2>
-            <ListaRefeicoes refeicoes={refeicoesDoDia} />
-          </section>
-
-          <section>
-            <h2 className="mb-3 text-sm font-semibold text-[var(--ink)]">Calorias por dia</h2>
-            <GraficoBarras pontos={pontosCalorias} meta={meta?.meta_calorias} corSerie={AZUL} unidade="kcal" />
-          </section>
-
-          <section>
-            <h2 className="mb-3 text-sm font-semibold text-[var(--ink)]">Proteína por dia</h2>
-            <GraficoBarras pontos={pontosProteina} meta={meta?.meta_proteina_g} corSerie={VERDE} unidade="g" />
-          </section>
-
-          <section>
-            <h2 className="mb-3 text-sm font-semibold text-[var(--ink)]">Peso</h2>
-            <GraficoPeso registros={historicoPeso} corSerie={AZUL} />
-          </section>
-
+        <div className="mb-6">
+          <FiltroData dia={dia} hoje={hoje} />
         </div>
-      </div>
-    </main>
+
+        {!meta && (
+          <p className="mb-6 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+            Nenhuma meta definida ainda.
+          </p>
+        )}
+
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[360px_1fr]">
+          <div className="space-y-6 lg:sticky lg:top-10 lg:self-start">
+            <PainelMetas
+              totalCalorias={totalCalorias}
+              metaCalorias={meta?.meta_calorias ?? 0}
+              totalProteina={totalProteina}
+              metaProteina={meta?.meta_proteina_g ?? 0}
+            />
+            {sugestao && <BolhaSugestao sugestao={sugestao} />}
+          </div>
+
+          <div className="space-y-6">
+            <Card
+              className="rounded-2xl border backdrop-blur-xl"
+              style={{ background: "var(--glass-surface)", borderColor: "var(--glass-border)" }}
+            >
+              <CardHeader>
+                <CardTitle style={{ color: "var(--ink)" }}>
+                  {ehHoje ? "Refeições de hoje" : "Refeições do dia"}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ListaRefeicoes refeicoes={refeicoesDoDia} />
+              </CardContent>
+            </Card>
+
+            <SecaoGrafico id="calorias" titulo="Calorias por dia">
+              <GraficoBarras pontos={pontosCalorias} meta={meta?.meta_calorias} corSerie={AZUL} unidade="kcal" />
+            </SecaoGrafico>
+
+            <SecaoGrafico id="proteina" titulo="Proteína por dia">
+              <GraficoBarras pontos={pontosProteina} meta={meta?.meta_proteina_g} corSerie={VERDE} unidade="g" />
+            </SecaoGrafico>
+
+            <SecaoGrafico id="peso" titulo="Peso">
+              <GraficoPeso registros={historicoPeso} corSerie={AZUL} />
+            </SecaoGrafico>
+
+            <RestaurarGraficos graficos={GRAFICOS} />
+          </div>
+        </div>
+      </main>
+    </ConfiguracaoGraficosProvider>
   );
 }

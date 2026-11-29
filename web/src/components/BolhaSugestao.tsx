@@ -1,3 +1,5 @@
+import { Lightbulb } from "lucide-react";
+
 import type { Sugestao } from "@/lib/dados";
 
 function formatarHora(horaDecimal: number): string {
@@ -7,8 +9,8 @@ function formatarHora(horaDecimal: number): string {
 }
 
 /**
- * Sugestão de próxima refeição — painel sólido com gradiente (não é vidro,
- * é um conteúdo diferente: dica, não fato registrado). Ver web/DESIGN.md.
+ * Sugestão de próxima refeição — painel sólido com gradiente claro (não é
+ * vidro, é um conteúdo diferente: dica, não fato registrado). Ver web/DESIGN.md.
  */
 export default function BolhaSugestao({ sugestao }: { sugestao: Sugestao }) {
   const { comidasTypicas, faltamCalorias, faltamProteina, horaAtual, pertoDeDormir } = sugestao;
@@ -16,32 +18,35 @@ export default function BolhaSugestao({ sugestao }: { sugestao: Sugestao }) {
 
   return (
     <div
-      className="relative rounded-3xl p-6 text-white shadow-[0_12px_28px_rgba(255,138,76,0.25)]"
-      style={{ background: "linear-gradient(135deg, var(--sugestao), #ff6a3d)" }}
+      className="relative rounded-3xl p-6 shadow-[0_12px_28px_rgba(255,154,97,0.2)]"
+      style={{ background: "linear-gradient(135deg, #ffd9bf, #ffb98a)", color: "var(--ink)" }}
     >
-      <p className="text-xs font-semibold text-white/80">Por volta de {formatarHora(horaAtual)}</p>
+      <div className="flex items-center gap-2">
+        <Lightbulb className="size-5" style={{ color: "var(--sugestao)" }} />
+        <h3 className="text-sm font-semibold">O que comer agora?</h3>
+      </div>
 
       {metaBatida ? (
-        <p className="mt-1 text-sm font-medium">
+        <p className="mt-2 text-sm font-medium">
           Meta de hoje batida — se ainda quiser comer algo agora, vai de leve. 🎉
         </p>
       ) : (
         <>
-          <p className="mt-1 text-sm font-medium">
+          <p className="mt-2 text-sm font-medium">
             Faltam {faltamCalorias.toLocaleString("pt-BR")} kcal e {faltamProteina.toLocaleString("pt-BR")} g de
             proteína pra bater a meta de hoje.
           </p>
           {comidasTypicas.length > 0 ? (
-            <p className="mt-2 text-sm text-white/90">
-              Nesse horário, você costuma comer: {comidasTypicas.join(" ou ")}.
+            <p className="mt-2 text-sm" style={{ color: "var(--ink-muted)" }}>
+              Por volta de {formatarHora(horaAtual)}, você costuma comer: {comidasTypicas.join(" ou ")}.
             </p>
           ) : (
-            <p className="mt-2 text-sm text-white/90">
+            <p className="mt-2 text-sm" style={{ color: "var(--ink-muted)" }}>
               Ainda não tenho histórico suficiente nesse horário pra sugerir algo específico.
             </p>
           )}
           {pertoDeDormir && (
-            <p className="mt-2 text-xs text-white/80">
+            <p className="mt-2 text-xs" style={{ color: "var(--ink-muted)" }}>
               Já é tarde pra sua rotina — talvez valha ir de algo mais leve antes de dormir.
             </p>
           )}
