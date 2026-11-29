@@ -1,0 +1,109 @@
+"use client";
+
+import { useState } from "react";
+
+type Ponto = { rotulo: string; valor: number };
+
+type Props = {
+  pontos: Ponto[];
+  meta?: number;
+  corSerie: string;
+  unidade: string;
+  altura?: number;
+};
+
+/** Gráfico de barras de série única — sem legenda (dataviz: 1 série não precisa). */
+export default function GraficoBarras({ pontos, meta, corSerie, unidade, altura = 180 }: Props) {
+  const [hover, setHover] = useState<number | null>(null);
+
+  const maiorValor = Math.max(...pontos.map((p) => p.valor), meta ?? 0, 1);
+  const escalaMax = maiorValor * 1.15;
+  const largura = 600;
+  const margemEsq = 8;
+  const margemDir = 8;
+  const alturaUtil = altura - 28;
+  const larguraUtil = largura - margemEsq - margemDir;
+  const passo = larguraUtil / pontos.length;
+  const larguraBarra = Math.min(24, passo - 6);
+
+  const y = (valor: number) => alturaUtil - (valor / escalaMax) * alturaUtil;
+
+  return (
+    <div className="relative w-full">
+      <svg viewBox={`0 0 ${largura} ${altura}`} className="w-full" role="img">
+        {/* gridline da base, hairline recessivo */}
+        <line
+          x1={margemEsq}
+          y1={alturaUtil}
+          x2={largura - margemDir}
+          y2={alturaUtil}
+          stroke="currentColor"
+          strokeWidth={1}
+          className="text-neutral-200 dark:text-neutral-800"
+        />
+        {meta !== undefined && (
+          <line
+            x1={margemEsq}
+            y1={y(meta)}
+            x2={largura - margemDir}
+            y2={y(meta)}
+            stroke="currentColor"
+            strokeWidth={1}
+            strokeDasharray="4 3"
+            className="text-neutral-400 dark:text-neutral-600"
+          />
+        )}
+        {pontos.map((p, i) => {
+          const x = margemEsq + i * passo + (passo - larguraBarra) / 2;
+          const h = Math.max(0, (p.valor / escalaMax) * alturaUtil);
+          const topo = alturaUtil - h;
+          return (
+            <g
+              key={p.rotulo}
+              onMouseEnter={() => setHover(i)}
+              onMouseLeave={() => setHover((v) => (v === i ? null : v))}
+            >
+              <rect
+                x={x}
+                y={topo}
+                width={larguraBarra}
+                height={Math.max(h, 1)}
+                rx={4}
+                fill={corSerie}
+                opacity={hover === null || hover === i ? 1 : 0.55}
+              />
+              <rect
+                x={x}
+                y={0}
+                width={larguraBarra}
+                height={altura}
+                fill="transparent"
+                style={{ cursor: "default" }}
+              />
+              <text
+                x={x + larguraBarra / 2}
+                y={altura - 6}
+                textAnchor="middle"
+                fontSize={10}
+                className="fill-neutral-500 dark:fill-neutral-400"
+              >
+                {p.rotulo}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+      {hover !== null && (
+        <div
+          className="pointer-events-none absolute -top-2 -translate-y-full rounded-md border border-neutral-200 bg-white px-2 py-1 text-xs shadow-sm dark:border-neutral-700 dark:bg-neutral-900"
+          style={{ left: `${((hover + 0.5) / pontos.length) * 100}%`, transform: "translate(-50%, -100%)" }}
+        >
+          <div className="font-medium text-neutral-900 dark:text-neutral-50">
+            {pontos[hover].valor.toLocaleString("pt-BR")} {unidade}
+          </div>
+          <div className="text-neutral-500 dark:text-neutral-400">{pontos[hover].rotulo}</div>
+        </div>
+      )}
+    </div>
+  );
+}
