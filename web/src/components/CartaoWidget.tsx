@@ -61,7 +61,7 @@ export default function CartaoWidget({ id, titulo, comCabecalho = false, scroll 
   }
 
   return (
-    <div className="relative">
+    <div className="relative h-full">
       {children}
       {modoEdicao && (
         <div className="absolute top-3 right-3 z-10" onClick={(e) => e.stopPropagation()}>

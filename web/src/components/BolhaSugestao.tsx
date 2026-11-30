@@ -18,7 +18,7 @@ export default function BolhaSugestao({ sugestao }: { sugestao: Sugestao }) {
 
   return (
     <div
-      className="relative rounded-2xl p-6 shadow-[0_12px_28px_rgba(255,154,97,0.2)]"
+      className="relative flex h-full flex-col overflow-hidden rounded-2xl p-6 shadow-[0_12px_28px_rgba(255,154,97,0.2)]"
       style={{ background: "linear-gradient(135deg, #ffd9bf, #ffb98a)", color: "var(--ink)" }}
     >
       <div className="flex items-center gap-2">
