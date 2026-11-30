@@ -106,23 +106,35 @@ export default async function PaginaDashboard({ searchParams }: Props) {
         }
       : {}),
     refeicoes: (
-      <CartaoWidget id="refeicoes" titulo="Refeições" comCabecalho>
+      <CartaoWidget id="refeicoes" titulo="Refeições" comCabecalho scroll>
         <ListaRefeicoes refeicoes={refeicoesDoDia} />
       </CartaoWidget>
     ),
     calorias: (
       <CartaoWidget id="calorias" titulo="Calorias" comCabecalho>
-        <GraficoBarras pontos={pontosCalorias} meta={meta?.meta_calorias} corSerie={AZUL} unidade="kcal" />
+        <GraficoBarras
+          pontos={pontosCalorias}
+          meta={meta?.meta_calorias}
+          corSerie={AZUL}
+          unidade="kcal"
+          altura={176}
+        />
       </CartaoWidget>
     ),
     proteina: (
       <CartaoWidget id="proteina" titulo="Proteínas" comCabecalho>
-        <GraficoBarras pontos={pontosProteina} meta={meta?.meta_proteina_g} corSerie={VERDE} unidade="g" />
+        <GraficoBarras
+          pontos={pontosProteina}
+          meta={meta?.meta_proteina_g}
+          corSerie={VERDE}
+          unidade="g"
+          altura={176}
+        />
       </CartaoWidget>
     ),
     peso: (
       <CartaoWidget id="peso" titulo="Peso" comCabecalho>
-        <GraficoPeso registros={historicoPeso} corSerie={AZUL} />
+        <GraficoPeso registros={historicoPeso} corSerie={AZUL} altura={176} />
       </CartaoWidget>
     ),
   };

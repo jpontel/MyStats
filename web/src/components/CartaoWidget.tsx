@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
+import { cn } from "cn";
 
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import BotaoOcultarCartao from "@/components/BotaoOcultarCartao";
@@ -13,6 +14,8 @@ type Props = {
   id: string;
   titulo: string;
   comCabecalho?: boolean;
+  /** Conteúdo rola internamente em vez de esticar o quadrante fixo (ver widgets "lista"). */
+  scroll?: boolean;
   children: React.ReactNode;
 };
 
@@ -21,7 +24,7 @@ type Props = {
  * colapsável e de overlay cru por um só. `comCabecalho` decide qual dos
  * dois formatos usar.
  */
-export default function CartaoWidget({ id, titulo, comCabecalho = false, children }: Props) {
+export default function CartaoWidget({ id, titulo, comCabecalho = false, scroll = false, children }: Props) {
   const { ocultos, modoEdicao, ocultar } = useConfiguracaoGraficos();
   const [aberto, setAberto] = useState(true);
 
@@ -29,9 +32,9 @@ export default function CartaoWidget({ id, titulo, comCabecalho = false, childre
 
   if (comCabecalho) {
     return (
-      <Card className="cartao-vidro rounded-2xl border backdrop-blur-xl" style={ESTILO_VIDRO}>
+      <Card className="cartao-vidro flex h-full flex-col rounded-2xl border backdrop-blur-xl" style={ESTILO_VIDRO}>
         <CardHeader
-          className="cursor-pointer select-none rounded-t-2xl"
+          className="shrink-0 cursor-pointer select-none rounded-t-2xl"
           onClick={() => setAberto((v) => !v)}
           role="button"
           aria-expanded={aberto}
@@ -48,7 +51,11 @@ export default function CartaoWidget({ id, titulo, comCabecalho = false, childre
             />
           </CardAction>
         </CardHeader>
-        {aberto && <CardContent>{children}</CardContent>}
+        {aberto && (
+          <CardContent className={cn("min-h-0 flex-1", scroll ? "overflow-y-auto" : "overflow-hidden")}>
+            {children}
+          </CardContent>
+        )}
       </Card>
     );
   }
