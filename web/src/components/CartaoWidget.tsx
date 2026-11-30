@@ -29,9 +29,9 @@ export default function CartaoWidget({ id, titulo, comCabecalho = false, childre
 
   if (comCabecalho) {
     return (
-      <Card className="rounded-2xl border backdrop-blur-xl" style={ESTILO_VIDRO}>
+      <Card className="cartao-vidro rounded-2xl border backdrop-blur-xl" style={ESTILO_VIDRO}>
         <CardHeader
-          className="cursor-pointer select-none rounded-t-2xl transition-colors hover:bg-black/[0.03] active:bg-black/[0.06] dark:hover:bg-white/[0.04] dark:active:bg-white/[0.07]"
+          className="cursor-pointer select-none rounded-t-2xl"
           onClick={() => setAberto((v) => !v)}
           role="button"
           aria-expanded={aberto}

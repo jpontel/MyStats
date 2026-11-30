@@ -12,9 +12,9 @@ export const WIDGETS_PADRAO: WidgetDef[] = [
   { id: "meta-proteina", titulo: "Resumo de proteína", tamanho: "sm" },
   { id: "sugestao", titulo: "Sugestão de refeição", tamanho: "md" },
   { id: "refeicoes", titulo: "Refeições", tamanho: "md" },
-  { id: "calorias", titulo: "Calorias", tamanho: "lg" },
-  { id: "proteina", titulo: "Proteínas", tamanho: "lg" },
-  { id: "peso", titulo: "Peso", tamanho: "lg" },
+  { id: "calorias", titulo: "Calorias", tamanho: "md" },
+  { id: "proteina", titulo: "Proteínas", tamanho: "md" },
+  { id: "peso", titulo: "Peso", tamanho: "md" },
 ];
 
 export const TAMANHO_COL_SPAN: Record<TamanhoWidget, string> = {

@@ -135,17 +135,19 @@ export default async function PaginaDashboard({ searchParams }: Props) {
     <ConfiguracaoGraficosProvider>
       <main className="mx-auto max-w-7xl px-4 py-6 sm:py-10">
         <div className="mb-6 flex items-center justify-between">
-          <h1 className="text-lg font-semibold text-[var(--ink)]">Olá, {nome ?? "você"}!</h1>
-          <div className="flex items-center gap-2">
+          <div
+            className="vidro-liquido flex flex-row w-full justify-end gap-2 rounded-2xl p-2.5"
+            style={{ backdropFilter: "blur(20px) saturate(180%)" }}
+          >
             <FormularioMeta meta={meta} />
             <BotaoConfiguracoes />
             <BotaoSair />
           </div>
         </div>
 
-        <div className="mb-6">
+        {/* <div className="mb-6">
           <FiltroData dia={dia} hoje={hoje} />
-        </div>
+        </div> */}
 
         {!meta && (
           <p className="mb-6 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-800">
