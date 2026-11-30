@@ -17,24 +17,14 @@ import GraficoPeso from "@/components/GraficoPeso";
 import BotaoSair from "@/components/BotaoSair";
 import BotaoConfiguracoes from "@/components/BotaoConfiguracoes";
 import FormularioMeta from "@/components/FormularioMeta";
-import SecaoGrafico from "@/components/SecaoGrafico";
-import ControleOcultar from "@/components/ControleOcultar";
 import RestaurarGraficos from "@/components/RestaurarGraficos";
-import CardColapsavel from "@/components/CardColapsavel";
-import PainelCartoesDuasColunas from "@/components/PainelCartoesDuasColunas";
+import CartaoWidget from "@/components/CartaoWidget";
+import GradeWidgets from "@/components/GradeWidgets";
 import { ConfiguracaoGraficosProvider } from "@/lib/configuracao-graficos";
+import { WIDGETS_PADRAO } from "@/lib/widgets";
 
 const DIAS_GRAFICO = 7;
 const DIAS_PESO = 60;
-
-const GRAFICOS = [
-  { id: "meta-calorias", titulo: "Resumo de calorias" },
-  { id: "meta-proteina", titulo: "Resumo de proteína" },
-  { id: "sugestao", titulo: "Sugestão de refeição" },
-  { id: "calorias", titulo: "Calorias por dia" },
-  { id: "proteina", titulo: "Proteínas por dia" },
-  { id: "peso", titulo: "Peso" },
-];
 
 function formatarDiaCurto(iso: string): string {
   const [, mes, dia] = iso.split("-");
@@ -81,9 +71,69 @@ export default async function PaginaDashboard({ searchParams }: Props) {
     valor: t.total_proteina_g,
   }));
 
+  const nodePorId: Record<string, React.ReactNode> = {
+    "meta-calorias": (
+      <CartaoWidget id="meta-calorias" titulo="Resumo de calorias">
+        <PainelMetaUnica
+          rotulo="Calorias"
+          atual={totalCalorias}
+          meta={meta?.meta_calorias ?? 0}
+          unidade="kcal"
+          corCheia={AZUL}
+          corTrilha={AZUL_TRILHA}
+        />
+      </CartaoWidget>
+    ),
+    "meta-proteina": (
+      <CartaoWidget id="meta-proteina" titulo="Resumo de proteína">
+        <PainelMetaUnica
+          rotulo="Proteína"
+          atual={totalProteina}
+          meta={meta?.meta_proteina_g ?? 0}
+          unidade="g"
+          corCheia={VERDE}
+          corTrilha={VERDE_TRILHA}
+        />
+      </CartaoWidget>
+    ),
+    ...(sugestao
+      ? {
+          sugestao: (
+            <CartaoWidget id="sugestao" titulo="Sugestão de refeição">
+              <BolhaSugestao sugestao={sugestao} />
+            </CartaoWidget>
+          ),
+        }
+      : {}),
+    refeicoes: (
+      <CartaoWidget id="refeicoes" titulo="Refeições" comCabecalho>
+        <ListaRefeicoes refeicoes={refeicoesDoDia} />
+      </CartaoWidget>
+    ),
+    calorias: (
+      <CartaoWidget id="calorias" titulo="Calorias" comCabecalho>
+        <GraficoBarras pontos={pontosCalorias} meta={meta?.meta_calorias} corSerie={AZUL} unidade="kcal" />
+      </CartaoWidget>
+    ),
+    proteina: (
+      <CartaoWidget id="proteina" titulo="Proteínas" comCabecalho>
+        <GraficoBarras pontos={pontosProteina} meta={meta?.meta_proteina_g} corSerie={VERDE} unidade="g" />
+      </CartaoWidget>
+    ),
+    peso: (
+      <CartaoWidget id="peso" titulo="Peso" comCabecalho>
+        <GraficoPeso registros={historicoPeso} corSerie={AZUL} />
+      </CartaoWidget>
+    ),
+  };
+  const widgets = WIDGETS_PADRAO.filter((w) => w.id in nodePorId).map((w) => ({
+    ...w,
+    node: nodePorId[w.id],
+  }));
+
   return (
     <ConfiguracaoGraficosProvider>
-      <main className="mx-auto max-w-5xl px-4 py-6 sm:py-10">
+      <main className="mx-auto max-w-7xl px-4 py-6 sm:py-10">
         <div className="mb-6 flex items-center justify-between">
           <h1 className="text-lg font-semibold text-[var(--ink)]">Olá, {nome ?? "você"}!</h1>
           <div className="flex items-center gap-2">
@@ -103,101 +153,10 @@ export default async function PaginaDashboard({ searchParams }: Props) {
           </p>
         )}
 
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[360px_1fr]">
-          <PainelCartoesDuasColunas
-            colEsquerda={[
-              {
-                id: "meta-calorias",
-                node: (
-                  <ControleOcultar id="meta-calorias" titulo="Calorias">
-                    <PainelMetaUnica
-                      rotulo="Calorias"
-                      atual={totalCalorias}
-                      meta={meta?.meta_calorias ?? 0}
-                      unidade="kcal"
-                      corCheia={AZUL}
-                      corTrilha={AZUL_TRILHA}
-                    />
-                  </ControleOcultar>
-                ),
-              },
-              {
-                id: "meta-proteina",
-                node: (
-                  <ControleOcultar id="meta-proteina" titulo="Proteína">
-                    <PainelMetaUnica
-                      rotulo="Proteína"
-                      atual={totalProteina}
-                      meta={meta?.meta_proteina_g ?? 0}
-                      unidade="g"
-                      corCheia={VERDE}
-                      corTrilha={VERDE_TRILHA}
-                    />
-                  </ControleOcultar>
-                ),
-              },
-              ...(sugestao
-                ? [
-                    {
-                      id: "sugestao",
-                      node: (
-                        <ControleOcultar id="sugestao" titulo="Sugestão de refeição">
-                          <BolhaSugestao sugestao={sugestao} />
-                        </ControleOcultar>
-                      ),
-                    },
-                  ]
-                : []),
-            ]}
-            colDireita={[
-              {
-                id: "refeicoes",
-                node: (
-                  <CardColapsavel titulo="Refeições">
-                    <ListaRefeicoes refeicoes={refeicoesDoDia} />
-                  </CardColapsavel>
-                ),
-              },
-              {
-                id: "calorias",
-                node: (
-                  <SecaoGrafico id="calorias" titulo="Calorias">
-                    <GraficoBarras
-                      pontos={pontosCalorias}
-                      meta={meta?.meta_calorias}
-                      corSerie={AZUL}
-                      unidade="kcal"
-                    />
-                  </SecaoGrafico>
-                ),
-              },
-              {
-                id: "proteina",
-                node: (
-                  <SecaoGrafico id="proteina" titulo="Proteínas">
-                    <GraficoBarras
-                      pontos={pontosProteina}
-                      meta={meta?.meta_proteina_g}
-                      corSerie={VERDE}
-                      unidade="g"
-                    />
-                  </SecaoGrafico>
-                ),
-              },
-              {
-                id: "peso",
-                node: (
-                  <SecaoGrafico id="peso" titulo="Peso">
-                    <GraficoPeso registros={historicoPeso} corSerie={AZUL} />
-                  </SecaoGrafico>
-                ),
-              },
-            ]}
-          />
-        </div>
+        <GradeWidgets widgets={widgets} />
 
         <div className="mt-6">
-          <RestaurarGraficos graficos={GRAFICOS} />
+          <RestaurarGraficos graficos={WIDGETS_PADRAO} />
         </div>
       </main>
     </ConfiguracaoGraficosProvider>

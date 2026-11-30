@@ -2,22 +2,18 @@
 
 import { createContext, useContext, useState, type Dispatch, type SetStateAction } from "react";
 
-/** Chave de cada coluna visual (grid do dashboard) e os ids que começam nela. */
-export const COLUNAS_PADRAO: Record<string, string[]> = {
-  esquerda: ["meta-calorias", "meta-proteina", "sugestao"],
-  direita: ["refeicoes", "calorias", "proteina", "peso"],
-};
+import { WIDGETS_PADRAO, resolverOrdem } from "@/lib/widgets";
 
-const CHAVE_COLUNAS = "mystats:colunas";
+const CHAVE_ORDEM = "mystats:widgets:ordem";
 const CHAVE_OCULTOS = "mystats:ocultos";
 
-function lerColunasSalvas(): Record<string, string[]> {
-  if (typeof window === "undefined") return COLUNAS_PADRAO;
+function lerOrdemSalva(): string[] | null {
+  if (typeof window === "undefined") return null;
   try {
-    const salvo = window.localStorage.getItem(CHAVE_COLUNAS);
-    return salvo ? JSON.parse(salvo) : COLUNAS_PADRAO;
+    const salvo = window.localStorage.getItem(CHAVE_ORDEM);
+    return salvo ? JSON.parse(salvo) : null;
   } catch {
-    return COLUNAS_PADRAO;
+    return null;
   }
 }
 
@@ -34,21 +30,20 @@ function lerOcultosSalvos(): Set<string> {
 type ConfiguracaoGraficos = {
   ocultos: Set<string>;
   modoEdicao: boolean;
-  colunas: Record<string, string[]>;
+  ordem: string[];
   alternarModoEdicao: () => void;
   ocultar: (id: string) => void;
   exibir: (id: string) => void;
-  setColunas: Dispatch<SetStateAction<Record<string, string[]>>>;
+  setOrdem: Dispatch<SetStateAction<string[]>>;
 };
 
 const ConfiguracaoGraficosContext = createContext<ConfiguracaoGraficos | null>(null);
 
 /**
- * `colunas` é por coluna visual (não uma lista única) porque os cards podem
- * ser arrastados ENTRE colunas (ver PainelCartoesDuasColunas) — a lógica de
- * mover durante o arrasto mexe direto em `setColunas`.
+ * `ordem` é uma lista plana (não mais um mapa de colunas) — ver GradeWidgets,
+ * que é quem decide visualmente quantas colunas cabem.
  *
- * Persistido em localStorage (layout + cards ocultos), sobrevive a reload.
+ * Persistido em localStorage (ordem + cards ocultos), sobrevive a reload.
  * Carregado via inicializador PREGUIÇOSO do useState (roda na primeira
  * renderização do cliente, antes da 1ª pintura) — não num useEffect pós-
  * montagem, que causava o "pisca": layout padrão aparecia primeiro e só
@@ -58,7 +53,7 @@ const ConfiguracaoGraficosContext = createContext<ConfiguracaoGraficos | null>(n
 export function ConfiguracaoGraficosProvider({ children }: { children: React.ReactNode }) {
   const [ocultos, setOcultos] = useState<Set<string>>(lerOcultosSalvos);
   const [modoEdicao, setModoEdicao] = useState(false);
-  const [colunas, setColunasBase] = useState<Record<string, string[]>>(lerColunasSalvas);
+  const [ordem, setOrdemBase] = useState<string[]>(() => resolverOrdem(lerOrdemSalva(), WIDGETS_PADRAO));
 
   function persistirOcultos(novo: Set<string>) {
     setOcultos(novo);
@@ -69,14 +64,11 @@ export function ConfiguracaoGraficosProvider({ children }: { children: React.Rea
     }
   }
 
-  const setColunas: Dispatch<SetStateAction<Record<string, string[]>>> = (valor) => {
-    setColunasBase((atual) => {
-      const resultado =
-        typeof valor === "function"
-          ? (valor as (a: Record<string, string[]>) => Record<string, string[]>)(atual)
-          : valor;
+  const setOrdem: Dispatch<SetStateAction<string[]>> = (valor) => {
+    setOrdemBase((atual) => {
+      const resultado = typeof valor === "function" ? (valor as (a: string[]) => string[])(atual) : valor;
       try {
-        window.localStorage.setItem(CHAVE_COLUNAS, JSON.stringify(resultado));
+        window.localStorage.setItem(CHAVE_ORDEM, JSON.stringify(resultado));
       } catch {
         // Sem localStorage — segue só em memória.
       }
@@ -89,7 +81,7 @@ export function ConfiguracaoGraficosProvider({ children }: { children: React.Rea
       value={{
         ocultos,
         modoEdicao,
-        colunas,
+        ordem,
         alternarModoEdicao: () => setModoEdicao((v) => !v),
         ocultar: (id) => persistirOcultos(new Set(ocultos).add(id)),
         exibir: (id) => {
@@ -97,7 +89,7 @@ export function ConfiguracaoGraficosProvider({ children }: { children: React.Rea
           novo.delete(id);
           persistirOcultos(novo);
         },
-        setColunas,
+        setOrdem,
       }}
     >
       {children}
