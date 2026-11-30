@@ -5,7 +5,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { cn } from "cn";
 
 import { useConfiguracaoGraficos } from "@/lib/configuracao-graficos";
-import { TAMANHO_COL_SPAN, type TamanhoWidget } from "@/lib/widgets";
+import { TAMANHO_GRID, type TamanhoWidget } from "@/lib/widgets";
 
 export default function CartaoArrastavel({
   id,
@@ -38,7 +38,7 @@ export default function CartaoArrastavel({
       // aqui é só o placeholder na posição original — o "ghost" que segue o
       // dedo/mouse é o DragOverlay.
       {...(modoEdicao ? { ...attributes, ...listeners } : {})}
-      className={cn(TAMANHO_COL_SPAN[tamanho], modoEdicao && "cursor-grab active:cursor-grabbing")}
+      className={cn(TAMANHO_GRID[tamanho], modoEdicao && "cursor-grab active:cursor-grabbing")}
     >
       {children}
     </div>

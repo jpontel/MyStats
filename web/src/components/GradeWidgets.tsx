@@ -75,7 +75,7 @@ export default function GradeWidgets({ widgets }: { widgets: Widget[] }) {
       onDragEnd={aoSoltar}
     >
       <SortableContext items={ordemVisivel} strategy={semPreviaDeReordenar}>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 auto-rows-[120px] grid-flow-row-dense gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {ordemVisivel.map((id) => (
             <CartaoArrastavel key={id} id={id} tamanho={porId.get(id)!.tamanho}>
               {porId.get(id)!.node}
