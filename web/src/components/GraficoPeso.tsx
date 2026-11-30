@@ -10,7 +10,7 @@ type Props = {
   altura?: number;
 };
 
-export default function GraficoPeso({ registros, corSerie, altura = 160 }: Props) {
+export default function GraficoPeso({ registros, corSerie, altura = 280 }: Props) {
   const [hover, setHover] = useState<number | null>(null);
 
   if (registros.length === 0) {

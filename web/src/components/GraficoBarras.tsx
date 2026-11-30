@@ -13,7 +13,7 @@ type Props = {
 };
 
 /** Gráfico de barras de série única — sem legenda (dataviz: 1 série não precisa). */
-export default function GraficoBarras({ pontos, meta, corSerie, unidade, altura = 200 }: Props) {
+export default function GraficoBarras({ pontos, meta, corSerie, unidade, altura = 320 }: Props) {
   const [hover, setHover] = useState<{ indice: number; xBorda: number; yTopo: number } | null>(null);
 
   const maiorValor = Math.max(...pontos.map((p) => p.valor), meta ?? 0, 1);

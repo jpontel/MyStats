@@ -81,7 +81,9 @@ export default function ListaRefeicoes({ refeicoes }: { refeicoes: Refeicao[] })
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
-            <p className="text-sm text-[var(--ink)]">{r.descricao}</p>
+            <p className="line-clamp-2 text-sm text-[var(--ink)]" title={r.descricao}>
+              {r.descricao}
+            </p>
             <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
               {formatarHora(r.registrado_em)} · {Number(r.calorias).toLocaleString("pt-BR")} kcal ·{" "}
               {Number(r.proteina_g).toLocaleString("pt-BR")} g proteína
