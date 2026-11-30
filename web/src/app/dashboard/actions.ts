@@ -68,7 +68,7 @@ export async function definirMeta(formData: FormData) {
       peso_meta_data: dataPreenchida ? dataBruta : null,
       vigente_desde: hojeSaoPaulo(),
     },
-    { onConflict: "usuario_id, vigente_desde" },
+    { onConflict: "usuario_id,vigente_desde" },
   );
 
   if (error) throw new Error(error.message);
