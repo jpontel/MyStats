@@ -16,6 +16,7 @@ import GraficoBarras from "@/components/GraficoBarras";
 import GraficoPeso from "@/components/GraficoPeso";
 import BotaoSair from "@/components/BotaoSair";
 import BotaoConfiguracoes from "@/components/BotaoConfiguracoes";
+import FormularioMeta from "@/components/FormularioMeta";
 import SecaoGrafico from "@/components/SecaoGrafico";
 import ControleOcultar from "@/components/ControleOcultar";
 import RestaurarGraficos from "@/components/RestaurarGraficos";
@@ -86,6 +87,7 @@ export default async function PaginaDashboard({ searchParams }: Props) {
         <div className="mb-6 flex items-center justify-between">
           <h1 className="text-lg font-semibold text-[var(--ink)]">Olá, {nome ?? "você"}!</h1>
           <div className="flex items-center gap-2">
+            <FormularioMeta meta={meta} />
             <BotaoConfiguracoes />
             <BotaoSair />
           </div>
