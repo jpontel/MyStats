@@ -1,4 +1,4 @@
-export type TamanhoWidget = "sm" | "md" | "lg";
+export type TamanhoWidget = "sm" | "faixa" | "grafico" | "lista";
 
 export type WidgetDef = {
   id: string;
@@ -10,17 +10,23 @@ export type WidgetDef = {
 export const WIDGETS_PADRAO: WidgetDef[] = [
   { id: "meta-calorias", titulo: "Resumo de calorias", tamanho: "sm" },
   { id: "meta-proteina", titulo: "Resumo de proteína", tamanho: "sm" },
-  { id: "sugestao", titulo: "Sugestão de refeição", tamanho: "md" },
-  { id: "refeicoes", titulo: "Refeições", tamanho: "md" },
-  { id: "calorias", titulo: "Calorias", tamanho: "md" },
-  { id: "proteina", titulo: "Proteínas", tamanho: "md" },
-  { id: "peso", titulo: "Peso", tamanho: "md" },
+  { id: "sugestao", titulo: "Sugestão de refeição", tamanho: "faixa" },
+  { id: "refeicoes", titulo: "Refeições", tamanho: "lista" },
+  { id: "calorias", titulo: "Calorias", tamanho: "grafico" },
+  { id: "proteina", titulo: "Proteínas", tamanho: "grafico" },
+  { id: "peso", titulo: "Peso", tamanho: "grafico" },
 ];
 
-export const TAMANHO_COL_SPAN: Record<TamanhoWidget, string> = {
-  sm: "col-span-1",
-  md: "col-span-1 sm:col-span-2",
-  lg: "col-span-1 sm:col-span-2 lg:col-span-3",
+/**
+ * Largura × altura em quadrantes (1 quadrante = 120px, ver GradeWidgets).
+ * `faixa`/`grafico`/`lista` têm a mesma largura (2 colunas) e só diferem na
+ * altura — é a altura que define a categoria, não a largura.
+ */
+export const TAMANHO_GRID: Record<TamanhoWidget, string> = {
+  sm: "col-span-1 row-span-1",
+  faixa: "col-span-1 sm:col-span-2 row-span-1",
+  grafico: "col-span-1 sm:col-span-2 row-span-2",
+  lista: "col-span-1 sm:col-span-2 row-span-3",
 };
 
 /**

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parsearOrdem, resolverOrdem, WIDGETS_PADRAO, type WidgetDef } from "./widgets.ts";
+import { TAMANHO_GRID, parsearOrdem, resolverOrdem, WIDGETS_PADRAO, type WidgetDef } from "./widgets.ts";
 
 test("sem ordem salva, usa a ordem padrão do registro", () => {
   assert.deepEqual(
@@ -44,4 +44,11 @@ test("parsearOrdem retorna null pra JSON válido mas de formato incompatível (e
 
 test("parsearOrdem retorna null pra um array que não é só de strings", () => {
   assert.equal(parsearOrdem("[1,2,3]"), null);
+});
+
+test("TAMANHO_GRID mapeia cada categoria pra largura e altura em quadrantes", () => {
+  assert.equal(TAMANHO_GRID.sm, "col-span-1 row-span-1");
+  assert.equal(TAMANHO_GRID.faixa, "col-span-1 sm:col-span-2 row-span-1");
+  assert.equal(TAMANHO_GRID.grafico, "col-span-1 sm:col-span-2 row-span-2");
+  assert.equal(TAMANHO_GRID.lista, "col-span-1 sm:col-span-2 row-span-3");
 });
