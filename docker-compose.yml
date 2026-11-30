@@ -1,0 +1,30 @@
+services:
+  mystats-web:
+    build:
+      context: ./web
+      args:
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL}
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY}
+    container_name: mystats-web
+    restart: always
+    env_file:
+      - .env
+    ports:
+      - "80:3000"
+
+  mystats-mcp:
+    build:
+      context: ./mcp-server
+    container_name: mystats-mcp
+    restart: always
+    env_file:
+      - mcp-server.env
+    ports:
+      - "8787:8787"
+    networks:
+      - default
+      - mystats-net
+
+networks:
+  mystats-net:
+    external: true
