@@ -19,6 +19,8 @@ export type RegistroPeso = {
 export type Meta = {
   meta_calorias: number;
   meta_proteina_g: number;
+  meta_peso_kg: number | null;
+  peso_meta_data: string | null;
   vigente_desde: string;
 } | null;
 
@@ -38,7 +40,7 @@ export async function obterNomeUsuario(supabase: SupabaseClient): Promise<string
 export async function obterMetaAtiva(supabase: SupabaseClient, dia: string): Promise<Meta> {
   const { data } = await supabase
     .from("meta")
-    .select("meta_calorias, meta_proteina_g, vigente_desde")
+    .select("meta_calorias, meta_proteina_g, meta_peso_kg, peso_meta_data, vigente_desde")
     .lte("vigente_desde", dia)
     .order("vigente_desde", { ascending: false })
     .limit(1)
