@@ -53,10 +53,12 @@ jobs:
             git pull --ff-only
             docker compose up -d --build
             sleep 5
-            RUNNING=$(docker compose ps --status running --services | wc -l)
-            EXPECTED=$(docker compose config --services | wc -l)
-            RESTARTING=$(docker compose ps --status restarting --services | wc -l)
-            if [ "$RUNNING" -ne "$EXPECTED" ] || [ "$RESTARTING" -ne 0 ]; then
+            RUNNING=$(docker compose ps --status running --services)
+            EXPECTED=$(docker compose config --services)
+            RESTARTING=$(docker compose ps --status restarting --services)
+            RUNNING_COUNT=$(wc -w <<< "$RUNNING")
+            EXPECTED_COUNT=$(wc -w <<< "$EXPECTED")
+            if [ "$RUNNING_COUNT" -ne "$EXPECTED_COUNT" ] || [ -n "$RESTARTING" ]; then
               echo "Deploy falhou: nem todos os serviços subiram, ou algum está em crash-loop"
               docker compose ps
               exit 1
