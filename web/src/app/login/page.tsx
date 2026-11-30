@@ -37,9 +37,6 @@ export default function PaginaLogin() {
         className="w-full max-w-sm space-y-4 rounded-[32px] border p-8 shadow-[0_8px_30px_rgba(30,143,213,0.12)] backdrop-blur-xl"
         style={{ background: "var(--glass-surface)", borderColor: "var(--glass-border)" }}
       >
-        <h1 className="mb-2 text-xl font-semibold" style={{ color: "var(--ink)" }}>
-          MyStats
-        </h1>
         <div className="space-y-1.5">
           <Label htmlFor="email">E-mail</Label>
           <Input
