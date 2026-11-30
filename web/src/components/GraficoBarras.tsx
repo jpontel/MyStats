@@ -12,8 +12,13 @@ type Props = {
   altura?: number;
 };
 
-/** Gráfico de barras de série única — sem legenda (dataviz: 1 série não precisa). */
-export default function GraficoBarras({ pontos, meta, corSerie, unidade, altura = 320 }: Props) {
+/**
+ * Gráfico de barras de série única — sem legenda (dataviz: 1 série não precisa).
+ * `altura` é a altura RENDERIZADA fixa em px (não escala com a largura do
+ * card) — preserveAspectRatio="none" deixa a largura livre pra se adaptar
+ * ao grid responsivo sem inflar a altura em cards muito largos.
+ */
+export default function GraficoBarras({ pontos, meta, corSerie, unidade, altura = 260 }: Props) {
   const [hover, setHover] = useState<{ indice: number; xBorda: number; yTopo: number } | null>(null);
 
   const maiorValor = Math.max(...pontos.map((p) => p.valor), meta ?? 0, 1);
@@ -29,8 +34,13 @@ export default function GraficoBarras({ pontos, meta, corSerie, unidade, altura 
   const y = (valor: number) => alturaUtil - (valor / escalaMax) * alturaUtil;
 
   return (
-    <div className="relative w-full">
-      <svg viewBox={`0 0 ${largura} ${altura}`} className="w-full" role="img">
+    <div className="relative w-full" style={{ height: altura }}>
+      <svg
+        viewBox={`0 0 ${largura} ${altura}`}
+        preserveAspectRatio="none"
+        className="h-full w-full"
+        role="img"
+      >
         {/* gridline da base, hairline recessivo */}
         <line
           x1={margemEsq}

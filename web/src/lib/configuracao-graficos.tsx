@@ -1,8 +1,8 @@
 "use client";
 
-import { createContext, useContext, useState, type Dispatch, type SetStateAction } from "react";
+import { createContext, useContext, useEffect, useState, type Dispatch, type SetStateAction } from "react";
 
-import { WIDGETS_PADRAO, resolverOrdem } from "@/lib/widgets";
+import { WIDGETS_PADRAO, parsearOrdem, resolverOrdem } from "@/lib/widgets";
 
 const CHAVE_ORDEM = "mystats:widgets:ordem";
 const CHAVE_OCULTOS = "mystats:ocultos";
@@ -11,7 +11,7 @@ function lerOrdemSalva(): string[] | null {
   if (typeof window === "undefined") return null;
   try {
     const salvo = window.localStorage.getItem(CHAVE_ORDEM);
-    return salvo ? JSON.parse(salvo) : null;
+    return salvo ? parsearOrdem(salvo) : null;
   } catch {
     return null;
   }
@@ -44,16 +44,24 @@ const ConfiguracaoGraficosContext = createContext<ConfiguracaoGraficos | null>(n
  * que é quem decide visualmente quantas colunas cabem.
  *
  * Persistido em localStorage (ordem + cards ocultos), sobrevive a reload.
- * Carregado via inicializador PREGUIÇOSO do useState (roda na primeira
- * renderização do cliente, antes da 1ª pintura) — não num useEffect pós-
- * montagem, que causava o "pisca": layout padrão aparecia primeiro e só
- * depois saltava pro layout salvo. O servidor (sem `window`) sempre usa o
- * padrão; o cliente lê direto o valor salvo desde o começo.
+ * O estado inicial (servidor E primeira pintura do cliente) é sempre o
+ * padrão — ler o localStorage direto num inicializador de useState causava
+ * hydration mismatch toda vez que o usuário já tinha uma ordem customizada
+ * (servidor nunca vê o localStorage, cliente via na 1ª renderização; React
+ * descartava a árvore inteira e recriava). Em troca, o valor real salvo só
+ * chega num useEffect pós-montagem (1 re-render extra, sem erro de
+ * hydration) — um "pisca" de 1 frame é bem menor custo que a árvore inteira
+ * sendo regenerada a cada carregamento.
  */
 export function ConfiguracaoGraficosProvider({ children }: { children: React.ReactNode }) {
-  const [ocultos, setOcultos] = useState<Set<string>>(lerOcultosSalvos);
+  const [ocultos, setOcultos] = useState<Set<string>>(new Set());
   const [modoEdicao, setModoEdicao] = useState(false);
-  const [ordem, setOrdemBase] = useState<string[]>(() => resolverOrdem(lerOrdemSalva(), WIDGETS_PADRAO));
+  const [ordem, setOrdemBase] = useState<string[]>(() => WIDGETS_PADRAO.map((w) => w.id));
+
+  useEffect(() => {
+    setOcultos(lerOcultosSalvos());
+    setOrdemBase(resolverOrdem(lerOrdemSalva(), WIDGETS_PADRAO));
+  }, []);
 
   function persistirOcultos(novo: Set<string>) {
     setOcultos(novo);

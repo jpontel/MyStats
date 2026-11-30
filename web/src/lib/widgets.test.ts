@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { resolverOrdem, WIDGETS_PADRAO, type WidgetDef } from "./widgets.ts";
+import { parsearOrdem, resolverOrdem, WIDGETS_PADRAO, type WidgetDef } from "./widgets.ts";
 
 test("sem ordem salva, usa a ordem padrão do registro", () => {
   assert.deepEqual(
@@ -28,4 +28,20 @@ test("ordem salva válida é preservada tal qual", () => {
     { id: "b", titulo: "B", tamanho: "sm" },
   ];
   assert.deepEqual(resolverOrdem(["b", "a"], registro), ["b", "a"]);
+});
+
+test("parsearOrdem aceita um array de strings válido", () => {
+  assert.deepEqual(parsearOrdem('["a","b"]'), ["a", "b"]);
+});
+
+test("parsearOrdem retorna null pra JSON malformado", () => {
+  assert.equal(parsearOrdem("não é json"), null);
+});
+
+test("parsearOrdem retorna null pra JSON válido mas de formato incompatível (ex: {esquerda,direita} antigo)", () => {
+  assert.equal(parsearOrdem('{"esquerda":["a"],"direita":["b"]}'), null);
+});
+
+test("parsearOrdem retorna null pra um array que não é só de strings", () => {
+  assert.equal(parsearOrdem("[1,2,3]"), null);
 });

@@ -10,7 +10,11 @@ type Props = {
   altura?: number;
 };
 
-export default function GraficoPeso({ registros, corSerie, altura = 280 }: Props) {
+/**
+ * `altura` é a altura RENDERIZADA fixa em px (não escala com a largura do
+ * card) — ver GraficoBarras.
+ */
+export default function GraficoPeso({ registros, corSerie, altura = 220 }: Props) {
   const [hover, setHover] = useState<number | null>(null);
 
   if (registros.length === 0) {
@@ -41,8 +45,13 @@ export default function GraficoPeso({ registros, corSerie, altura = 280 }: Props
   const pontosLinha = registros.map((r, i) => `${x(i)},${y(Number(r.peso_kg))}`).join(" ");
 
   return (
-    <div className="relative w-full">
-      <svg viewBox={`0 0 ${largura} ${altura}`} className="w-full" role="img">
+    <div className="relative w-full" style={{ height: altura }}>
+      <svg
+        viewBox={`0 0 ${largura} ${altura}`}
+        preserveAspectRatio="none"
+        className="h-full w-full"
+        role="img"
+      >
         <polyline points={pontosLinha} fill="none" stroke={corSerie} strokeWidth={2} />
         {registros.map((r, i) => (
           <g key={r.registrado_em} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)}>

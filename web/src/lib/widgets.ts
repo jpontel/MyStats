@@ -24,6 +24,23 @@ export const TAMANHO_COL_SPAN: Record<TamanhoWidget, string> = {
 };
 
 /**
+ * Faz o parse de uma string de localStorage pra uma ordem válida — só
+ * aceita JSON que seja de fato um array de strings; qualquer outra forma
+ * (objeto, número, array de não-strings) ou JSON malformado retorna
+ * `null`, caindo pro padrão em `resolverOrdem`.
+ */
+export function parsearOrdem(bruto: string): string[] | null {
+  let valor: unknown;
+  try {
+    valor = JSON.parse(bruto);
+  } catch {
+    return null;
+  }
+  if (!Array.isArray(valor) || !valor.every((v) => typeof v === "string")) return null;
+  return valor;
+}
+
+/**
  * Reconcilia a ordem salva no localStorage com o registro atual: ids salvos
  * que ainda existem no registro, na ordem salva, seguidos pelos ids novos do
  * registro (ainda não salvos), na ordem do registro. Ids salvos que não
