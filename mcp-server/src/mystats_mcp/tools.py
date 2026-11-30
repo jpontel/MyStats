@@ -1,4 +1,9 @@
-"""Ferramentas MCP do MyStats (D2, D3, D13).
+"""Ferramentas MCP do MyStats (D2, D3, D13, D15).
+
+Nomes em pt-BR (registrar_refeicao, registrar_peso, registrar_medida,
+consultar_resumo_nutricao, consultar_metas_nutricao, definir_metas_nutricao),
+alinhados 1:1 com os wrappers de `agente/src/tools/tools.py` (repo do bot) —
+sem camada de tradução entre a tool crua e o nome que o Gemini vê (D15).
 
 `numero_whatsapp` aparece no schema de todas as tools de escrita porque
 Claude (token dono) e o agente do bot (token bot) chamam a MESMA tool crua —
@@ -31,7 +36,7 @@ def _resolver_usuario_id(numero_whatsapp: str | None) -> str:
 
 
 @mcp.tool()
-def log_refeicao(
+def registrar_refeicao(
     descricao: str,
     calorias: float,
     proteina_g: float,
@@ -60,7 +65,7 @@ def log_refeicao(
 
 
 @mcp.tool()
-def log_peso(
+def registrar_peso(
     peso_kg: float,
     registrado_em: str | None = None,
     numero_whatsapp: str | None = None,
@@ -80,7 +85,7 @@ def log_peso(
 
 
 @mcp.tool()
-def log_medida(
+def registrar_medida(
     quadril_cm: float | None = None,
     cintura_cm: float | None = None,
     coxa_cm: float | None = None,
@@ -108,7 +113,7 @@ def log_medida(
 
 
 @mcp.tool()
-def get_resumo_dia(dia: str | None = None, numero_whatsapp: str | None = None) -> dict:
+def consultar_resumo_nutricao(dia: str | None = None, numero_whatsapp: str | None = None) -> dict:
     """Resumo do dia: refeições, totais de calorias/proteína e meta vigente.
 
     Args:
@@ -131,7 +136,7 @@ def get_resumo_dia(dia: str | None = None, numero_whatsapp: str | None = None) -
 
 
 @mcp.tool()
-def get_metas(numero_whatsapp: str | None = None) -> dict:
+def consultar_metas_nutricao(numero_whatsapp: str | None = None) -> dict:
     """Retorna a meta de calorias/proteína vigente hoje.
 
     Args:
@@ -143,7 +148,7 @@ def get_metas(numero_whatsapp: str | None = None) -> dict:
 
 
 @mcp.tool()
-def set_metas(
+def definir_metas_nutricao(
     meta_calorias: float,
     meta_proteina_g: float,
     vigente_desde: str | None = None,
