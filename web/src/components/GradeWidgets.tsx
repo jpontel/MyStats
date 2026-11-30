@@ -33,6 +33,7 @@ type Widget = { id: string; titulo: string; tamanho: TamanhoWidget; node: React.
 export default function GradeWidgets({ widgets }: { widgets: Widget[] }) {
   const { ordem, ocultos, setOrdem } = useConfiguracaoGraficos();
   const [idAtivo, setIdAtivo] = useState<string | null>(null);
+  const [larguraAtiva, setLarguraAtiva] = useState<number | null>(null);
 
   const porId = new Map(widgets.map((w) => [w.id, w]));
   const ordemVisivel = ordem.filter((id) => !ocultos.has(id) && porId.has(id));
@@ -44,10 +45,12 @@ export default function GradeWidgets({ widgets }: { widgets: Widget[] }) {
 
   function aoIniciar(evento: DragStartEvent) {
     setIdAtivo(String(evento.active.id));
+    setLarguraAtiva(evento.active.rect.current.initial?.width ?? null);
   }
 
   function aoSoltar(evento: DragEndEvent) {
     setIdAtivo(null);
+    setLarguraAtiva(null);
     const { active, over } = evento;
     if (!over || active.id === over.id) return;
     const idDoAtivo = String(active.id);
@@ -72,7 +75,9 @@ export default function GradeWidgets({ widgets }: { widgets: Widget[] }) {
         </div>
       </SortableContext>
 
-      <DragOverlay>{idAtivo ? porId.get(idAtivo)?.node : null}</DragOverlay>
+      <DragOverlay>
+        {idAtivo ? <div style={{ width: larguraAtiva ?? undefined }}>{porId.get(idAtivo)?.node}</div> : null}
+      </DragOverlay>
     </DndContext>
   );
 }
