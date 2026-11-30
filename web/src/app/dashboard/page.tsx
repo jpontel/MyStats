@@ -103,7 +103,6 @@ export default async function PaginaDashboard({ searchParams }: Props) {
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[360px_1fr]">
           <PainelCartoesDuasColunas
-            classNameEsquerda="lg:sticky lg:top-10 lg:self-start"
             colEsquerda={[
               {
                 id: "meta-calorias",

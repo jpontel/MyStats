@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type Dispatch, type SetStateAction } from "react";
+import { createContext, useContext, useState, type Dispatch, type SetStateAction } from "react";
 
 /** Chave de cada coluna visual (grid do dashboard) e os ids que começam nela. */
 export const COLUNAS_PADRAO: Record<string, string[]> = {
@@ -10,6 +10,26 @@ export const COLUNAS_PADRAO: Record<string, string[]> = {
 
 const CHAVE_COLUNAS = "mystats:colunas";
 const CHAVE_OCULTOS = "mystats:ocultos";
+
+function lerColunasSalvas(): Record<string, string[]> {
+  if (typeof window === "undefined") return COLUNAS_PADRAO;
+  try {
+    const salvo = window.localStorage.getItem(CHAVE_COLUNAS);
+    return salvo ? JSON.parse(salvo) : COLUNAS_PADRAO;
+  } catch {
+    return COLUNAS_PADRAO;
+  }
+}
+
+function lerOcultosSalvos(): Set<string> {
+  if (typeof window === "undefined") return new Set();
+  try {
+    const salvo = window.localStorage.getItem(CHAVE_OCULTOS);
+    return salvo ? new Set(JSON.parse(salvo)) : new Set();
+  } catch {
+    return new Set();
+  }
+}
 
 type ConfiguracaoGraficos = {
   ocultos: Set<string>;
@@ -29,29 +49,16 @@ const ConfiguracaoGraficosContext = createContext<ConfiguracaoGraficos | null>(n
  * mover durante o arrasto mexe direto em `setColunas`.
  *
  * Persistido em localStorage (layout + cards ocultos), sobrevive a reload.
- * O PRIMEIRO render do cliente sempre usa o padrão (igual ao SSR — evita
- * mismatch de hidratação); a preferência salva é carregada logo depois, num
- * efeito único de montagem. As ESCRITAS acontecem direto nos setters
- * (ocultar/exibir/setColunas), não num efeito observando o estado — um
- * efeito watch-and-write reescreveria o padrão por cima do valor recém-
- * carregado (mesma race: os dois efeitos rodam no mesmo commit inicial).
+ * Carregado via inicializador PREGUIÇOSO do useState (roda na primeira
+ * renderização do cliente, antes da 1ª pintura) — não num useEffect pós-
+ * montagem, que causava o "pisca": layout padrão aparecia primeiro e só
+ * depois saltava pro layout salvo. O servidor (sem `window`) sempre usa o
+ * padrão; o cliente lê direto o valor salvo desde o começo.
  */
 export function ConfiguracaoGraficosProvider({ children }: { children: React.ReactNode }) {
-  const [ocultos, setOcultos] = useState<Set<string>>(new Set());
+  const [ocultos, setOcultos] = useState<Set<string>>(lerOcultosSalvos);
   const [modoEdicao, setModoEdicao] = useState(false);
-  const [colunas, setColunasBase] = useState<Record<string, string[]>>(COLUNAS_PADRAO);
-
-  useEffect(() => {
-    try {
-      const colunasSalvas = window.localStorage.getItem(CHAVE_COLUNAS);
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- carrega preferência persistida (só existe no cliente), uma única vez na montagem.
-      if (colunasSalvas) setColunasBase(JSON.parse(colunasSalvas));
-      const ocultosSalvos = window.localStorage.getItem(CHAVE_OCULTOS);
-      if (ocultosSalvos) setOcultos(new Set(JSON.parse(ocultosSalvos)));
-    } catch {
-      // localStorage indisponível/corrompido — segue com o padrão.
-    }
-  }, []);
+  const [colunas, setColunasBase] = useState<Record<string, string[]>>(lerColunasSalvas);
 
   function persistirOcultos(novo: Set<string>) {
     setOcultos(novo);
