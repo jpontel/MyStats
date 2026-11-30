@@ -26,7 +26,7 @@ export function PainelMetaUnica({
 }) {
   return (
     <div
-      className="relative overflow-hidden rounded-2xl border p-6 shadow-[0_8px_30px_rgba(30,143,213,0.12)] backdrop-blur-xl sm:p-8"
+      className="relative flex h-full flex-col overflow-hidden rounded-2xl border p-6 shadow-[0_8px_30px_rgba(30,143,213,0.12)] backdrop-blur-xl sm:p-8"
       style={{ background: "var(--glass-surface)", borderColor: "var(--glass-border)" }}
     >
       <div
