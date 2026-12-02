@@ -59,6 +59,10 @@ export function ConfiguracaoGraficosProvider({ children }: { children: React.Rea
   const [ordem, setOrdemBase] = useState<string[]>(() => WIDGETS_PADRAO.map((w) => w.id));
 
   useEffect(() => {
+    // Leitura única pós-montagem, de propósito (ver comentário da função
+    // acima) — não dá pra mover pra fora do efeito sem reintroduzir o
+    // hydration mismatch que essa estrutura inteira existe pra evitar.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setOcultos(lerOcultosSalvos());
     setOrdemBase(resolverOrdem(lerOrdemSalva(), WIDGETS_PADRAO));
   }, []);
