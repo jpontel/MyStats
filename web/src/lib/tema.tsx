@@ -38,6 +38,10 @@ export function TemaProvider({ children }: { children: React.ReactNode }) {
   const [tema, setTemaState] = useState<Tema>("system");
 
   useEffect(() => {
+    // Leitura única pós-montagem, de propósito (ver comentário da função
+    // acima) — não dá pra mover pra fora do efeito sem reintroduzir o
+    // hydration mismatch que essa estrutura inteira existe pra evitar.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setTemaState(lerTemaSalvo());
   }, []);
 
