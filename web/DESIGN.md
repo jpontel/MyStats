@@ -31,12 +31,22 @@ pediu pra evitar. A regra: forma muda com o TIPO de conteúdo.
 | `--ink` | Texto primário | `#0F2A3D` | `#EAF6FB` |
 | `--ink-muted` | Texto secundário | `#4C6B7A` | `#9AB6C4` |
 | `--calorias` | Métrica de calorias (= slot 1 do dataviz) | `#1E8FD5` | `#3987e5` |
+| `--calorias-trilha` | Trilha da barra de progresso de calorias | `rgba(30,143,213,0.18)` | `rgba(57,135,229,0.18)` |
 | `--proteina` | Métrica de proteína (= slot 2 do dataviz) | `#2FAE66` | `#199e70` |
+| `--proteina-trilha` | Trilha da barra de progresso de proteína | `rgba(47,174,102,0.18)` | `rgba(25,158,112,0.18)` |
 | `--sugestao` | Acento da bolha de sugestão (energia/atenção) | `#FF8A4C` | `#FF9A61` |
+| `--sugestao-grad-de` / `--sugestao-grad-para` | Pontas do gradiente da bolha de sugestão | `#FFD9BF` / `#FFB98A` | `#3A2318` / `#4A2C1A` |
 | `--perigo` | Ação destrutiva (remover) | `#E34948` | `#e66767` |
 
 `--calorias`/`--proteina` são os MESMOS hex do `dataviz` (gráficos) — a cor de
 uma métrica nunca muda entre o painel de metas, os gráficos e a lista.
+
+**Toggle manual de tema** (light/dark/system, `BotaoTema.tsx` + `src/lib/tema.tsx`):
+a classe `.dark` em `<html>` decide qual coluna da tabela acima vale — não é
+mais só `prefers-color-scheme`. Um script inline em `layout.tsx` aplica essa
+classe antes da hidratação (evita flash); o `TemaProvider` mantém em sync com
+a escolha salva em `localStorage` e com mudanças do tema do sistema quando a
+opção é "system".
 
 ## Tipografia
 

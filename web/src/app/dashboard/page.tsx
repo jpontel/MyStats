@@ -1,3 +1,5 @@
+import { Dumbbell, Flame, Scale, Utensils } from "lucide-react";
+
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { hojeSaoPaulo } from "@/lib/tempo";
 import {
@@ -16,6 +18,7 @@ import GraficoBarras from "@/components/GraficoBarras";
 import GraficoPeso from "@/components/GraficoPeso";
 import BotaoSair from "@/components/BotaoSair";
 import BotaoConfiguracoes from "@/components/BotaoConfiguracoes";
+import BotaoTema from "@/components/BotaoTema";
 import FormularioMeta from "@/components/FormularioMeta";
 import RestaurarGraficos from "@/components/RestaurarGraficos";
 import CartaoWidget from "@/components/CartaoWidget";
@@ -106,12 +109,12 @@ export default async function PaginaDashboard({ searchParams }: Props) {
         }
       : {}),
     refeicoes: (
-      <CartaoWidget id="refeicoes" titulo="Refeições" comCabecalho scroll>
+      <CartaoWidget id="refeicoes" titulo="Refeições" icone={<Utensils className="size-4 shrink-0" />} comCabecalho scroll>
         <ListaRefeicoes refeicoes={refeicoesDoDia} />
       </CartaoWidget>
     ),
     calorias: (
-      <CartaoWidget id="calorias" titulo="Calorias" comCabecalho>
+      <CartaoWidget id="calorias" titulo="Calorias" icone={<Flame className="size-4 shrink-0" />} comCabecalho>
         <GraficoBarras
           pontos={pontosCalorias}
           meta={meta?.meta_calorias}
@@ -122,7 +125,7 @@ export default async function PaginaDashboard({ searchParams }: Props) {
       </CartaoWidget>
     ),
     proteina: (
-      <CartaoWidget id="proteina" titulo="Proteínas" comCabecalho>
+      <CartaoWidget id="proteina" titulo="Proteínas" icone={<Dumbbell className="size-4 shrink-0" />} comCabecalho>
         <GraficoBarras
           pontos={pontosProteina}
           meta={meta?.meta_proteina_g}
@@ -133,8 +136,8 @@ export default async function PaginaDashboard({ searchParams }: Props) {
       </CartaoWidget>
     ),
     peso: (
-      <CartaoWidget id="peso" titulo="Peso" comCabecalho>
-        <GraficoPeso registros={historicoPeso} corSerie={AZUL} altura={176} />
+      <CartaoWidget id="peso" titulo="Peso" icone={<Scale className="size-4 shrink-0" />} comCabecalho>
+        <GraficoPeso registros={historicoPeso} metaPesoKg={meta?.meta_peso_kg} corSerie={AZUL} altura={176} />
       </CartaoWidget>
     ),
   };
@@ -145,13 +148,14 @@ export default async function PaginaDashboard({ searchParams }: Props) {
 
   return (
     <ConfiguracaoGraficosProvider>
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:py-10">
+      <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:py-10">
         <div className="mb-6 flex items-center justify-between">
           <div
             className="vidro-liquido flex flex-row w-full justify-end gap-2 rounded-2xl p-2.5"
             style={{ backdropFilter: "blur(20px) saturate(180%)" }}
           >
             <FormularioMeta meta={meta} />
+            <BotaoTema />
             <BotaoConfiguracoes />
             <BotaoSair />
           </div>
