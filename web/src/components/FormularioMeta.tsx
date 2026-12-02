@@ -18,7 +18,7 @@ export default function FormularioMeta({ meta }: { meta: Meta }) {
   return (
     <>
       <Button variant="outline" size="sm" onClick={() => setAberto(true)}>
-        <Target className="size-4" /> {meta ? "Editar meta" : "Definir meta"}
+        <Target className="size-4" /> {meta ? "Metas" : "Definir meta"}
       </Button>
 
       <Dialog
@@ -30,7 +30,7 @@ export default function FormularioMeta({ meta }: { meta: Meta }) {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{meta ? "Editar meta" : "Definir meta"}</DialogTitle>
+            <DialogTitle>{meta ? "Metas" : "Definir meta"}</DialogTitle>
           </DialogHeader>
           <form
             action={(formData) =>

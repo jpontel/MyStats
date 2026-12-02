@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { MoreVertical, Pencil, Trash2 } from "lucide-react";
+import { Clock, Dumbbell, Flame, MoreVertical, Pencil, Trash2 } from "lucide-react";
 
 import type { Refeicao } from "@/lib/dados";
 import { atualizarRefeicao, removerRefeicao } from "@/app/dashboard/actions";
@@ -43,6 +43,14 @@ function formatarHora(iso: string): string {
   });
 }
 
+function itensMetricas(r: Refeicao) {
+  return [
+    { Icon: Clock, texto: formatarHora(r.registrado_em) },
+    { Icon: Flame, texto: `${Number(r.calorias).toLocaleString("pt-BR")} kcal` },
+    { Icon: Dumbbell, texto: `${Number(r.proteina_g).toLocaleString("pt-BR")} g` },
+  ];
+}
+
 export default function ListaRefeicoes({ refeicoes }: { refeicoes: Refeicao[] }) {
   const [emEdicao, setEmEdicao] = useState<Refeicao | null>(null);
   const [emRemocao, setEmRemocao] = useState<Refeicao | null>(null);
@@ -58,34 +66,46 @@ export default function ListaRefeicoes({ refeicoes }: { refeicoes: Refeicao[] })
 
   return (
     <>
-      <ul className="divide-y" style={{ borderColor: "var(--glass-border)" }}>
+      <ul>
         {refeicoes.map((r) => (
-          <li key={r.id} className="space-y-1.5 py-3">
-            <div className="flex items-center justify-between gap-2">
-              <Badge variant="outline" className="font-normal">
-                {NOMES_TIPO[r.tipo_refeicao] ?? r.tipo_refeicao}
-              </Badge>
-              <DropdownMenu>
-                <DropdownMenuTrigger
-                  render={<Button variant="ghost" size="icon" aria-label="Opções da refeição" />}
-                >
-                  <MoreVertical className="size-4" />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem onClick={() => setEmEdicao(r)}>
-                    <Pencil className="size-4" /> Editar
-                  </DropdownMenuItem>
-                  <DropdownMenuItem variant="destructive" onClick={() => setEmRemocao(r)}>
-                    <Trash2 className="size-4" /> Remover
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+          <li key={r.id} className="space-y-1.5 py-1">
+            <div className="flex flex-row gap-1.5 border rounded-lg p-3 justify-between">
+              <div className="flex flex-col gap-1.5">
+                <p className="line-clamp-2 text-sm text-[var(--ink)]" title={r.descricao}>
+                  {r.descricao}
+                </p>
+                <div className="flex flex-row gap-2 items-center">
+                  <Badge variant="outline" className="font-normal">
+                    {NOMES_TIPO[r.tipo_refeicao] ?? r.tipo_refeicao}
+                  </Badge>
+                  <Badge variant="outline" className="font-normal" style={{ color: "var(--ink-muted)" }}>
+                    {itensMetricas(r).map(({ Icon, texto }, i) => (
+                      <span key={i} className="flex items-center gap-1">
+                        <Icon className="size-3" />
+                        {texto}
+                      </span>
+                    ))}
+                  </Badge>
+                </div>
+              </div>
+              <div className="flex items-start justify-between gap-2">
+                <DropdownMenu>
+                  <DropdownMenuTrigger
+                    render={<Button variant="ghost" size="icon" />}
+                  >
+                    <MoreVertical className="size-4" />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onClick={() => setEmEdicao(r)}>
+                      <Pencil className="size-4" /> Editar
+                    </DropdownMenuItem>
+                    <DropdownMenuItem variant="destructive" onClick={() => setEmRemocao(r)}>
+                      <Trash2 className="size-4" /> Remover
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
             </div>
-            <p className="text-sm text-[var(--ink)]">{r.descricao}</p>
-            <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
-              {formatarHora(r.registrado_em)} · {Number(r.calorias).toLocaleString("pt-BR")} kcal ·{" "}
-              {Number(r.proteina_g).toLocaleString("pt-BR")} g proteína
-            </p>
           </li>
         ))}
       </ul>

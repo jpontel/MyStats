@@ -2,9 +2,10 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* Sem toggle de tema (não pedido — YAGNI): dark: segue o padrão do Tailwind
-   (prefers-color-scheme do sistema), por isso NÃO sobrescrevemos o variant
-   para depender de uma classe .dark manual. */
+/* Toggle manual de tema (light/dark/system — ver src/lib/tema.tsx): dark:
+   depende da classe .dark em <html>, aplicada por um script inline em
+   layout.tsx (evita flash) e mantida em sync pelo TemaProvider. */
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
   --color-background: var(--background);
@@ -56,9 +57,23 @@
   --ink: #0f2a3d;
   --ink-muted: #4c6b7a;
   --calorias: #1e8fd5;
+  --calorias-trilha: rgba(30, 143, 213, 0.18);
   --proteina: #2fae66;
+  --proteina-trilha: rgba(47, 174, 102, 0.18);
   --sugestao: #ff8a4c;
+  --sugestao-grad-de: #ffd9bf;
+  --sugestao-grad-para: #ffb98a;
   --perigo: #e34948;
+
+  /* Liquid glass — mais translúcido e com brilho/borda direcionais que o
+     --glass-surface simples (ver .vidro-liquido mais abaixo). */
+  --liquido-alto: rgba(255, 255, 255, 0.55);
+  --liquido-baixo: rgba(255, 255, 255, 0.2);
+  --liquido-borda-alta: rgba(255, 255, 255, 0.9);
+  --liquido-borda-baixa: rgba(255, 255, 255, 0.15);
+  --liquido-brilho-interno: rgba(255, 255, 255, 0.75);
+  --liquido-sombra-interna: rgba(15, 42, 61, 0.08);
+  --liquido-sombra-externa: rgba(15, 42, 61, 0.18);
 
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
@@ -94,17 +109,28 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
-@media (prefers-color-scheme: dark) {
- :root {
+:root.dark {
   --bg-gradient: linear-gradient(180deg, #0f160d 0%, #131d10 60%);
   --glass-surface: rgba(16, 38, 54, 0.55);
   --glass-border: rgba(255, 255, 255, 0.12);
   --ink: #eaf6fb;
   --ink-muted: #9ab6c4;
   --calorias: #3987e5;
+  --calorias-trilha: rgba(57, 135, 229, 0.18);
   --proteina: #199e70;
+  --proteina-trilha: rgba(25, 158, 112, 0.18);
   --sugestao: #ff9a61;
+  --sugestao-grad-de: #3a2318;
+  --sugestao-grad-para: #4a2c1a;
   --perigo: #e66767;
+
+  --liquido-alto: rgba(255, 255, 255, 0.1);
+  --liquido-baixo: rgba(255, 255, 255, 0.03);
+  --liquido-borda-alta: rgba(255, 255, 255, 0.35);
+  --liquido-borda-baixa: rgba(255, 255, 255, 0.04);
+  --liquido-brilho-interno: rgba(255, 255, 255, 0.18);
+  --liquido-sombra-interna: rgba(0, 0, 0, 0.35);
+  --liquido-sombra-externa: rgba(0, 0, 0, 0.45);
 
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
@@ -137,7 +163,58 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
- }
+}
+
+/*
+ * Liquid glass (estilo Apple) — três camadas, cada uma fazendo UMA coisa:
+ * 1) fundo: gradiente translúcido + blur+saturate (o "vidro" em si);
+ * 2) ::before: borda em gradiente via mask-composite (luz entra mais forte
+ *    no canto superior-esquerdo, dilui no inferior-direito — truque padrão
+ *    pra borda direcional, já que `border` comum não aceita gradiente);
+ * 3) ::after: brilho especular (mancha radial suave no canto superior).
+ */
+.vidro-liquido {
+  /* blur+saturate fica via `style` inline no componente, não aqui: o
+     autoprefixer do Lightning CSS (Turbopack) troca `backdrop-filter` só
+     pela variante `-webkit-`, que o Chrome não reconhece — inline escapa
+     desse pipeline de build. */
+  position: relative;
+  background: linear-gradient(135deg, var(--liquido-alto), var(--liquido-baixo));
+  box-shadow:
+    inset 0 1px 0 var(--liquido-brilho-interno),
+    inset 0 -1px 0 var(--liquido-sombra-interna),
+    0 10px 30px -12px var(--liquido-sombra-externa);
+}
+
+.vidro-liquido::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, var(--liquido-borda-alta), transparent 45%, var(--liquido-borda-baixa));
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* No dark, o brilho especular (abaixo) fica visível como uma mancha de luz
+   sem explicação no canto da barra — desligado só nesse tema. */
+:root.dark .vidro-liquido::after {
+  display: none;
+}
+
+.vidro-liquido::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(120px 60px at 18% 0%, var(--liquido-brilho-interno), transparent 70%);
+  mix-blend-mode: overlay;
+  pointer-events: none;
 }
 
 @layer base {
