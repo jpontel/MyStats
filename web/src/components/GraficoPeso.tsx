@@ -6,6 +6,7 @@ import type { RegistroPeso } from "@/lib/dados";
 
 type Props = {
   registros: RegistroPeso[];
+  metaPesoKg?: number | null;
   corSerie: string;
   altura?: number;
 };
@@ -14,7 +15,7 @@ type Props = {
  * `altura` é a altura RENDERIZADA fixa em px (não escala com a largura do
  * card) — ver GraficoBarras.
  */
-export default function GraficoPeso({ registros, corSerie, altura = 220 }: Props) {
+export default function GraficoPeso({ registros, metaPesoKg, corSerie, altura = 220 }: Props) {
   const [hover, setHover] = useState<number | null>(null);
 
   if (registros.length === 0) {
@@ -25,9 +26,10 @@ export default function GraficoPeso({ registros, corSerie, altura = 220 }: Props
     );
   }
 
+  const meta = metaPesoKg ?? undefined;
   const valores = registros.map((r) => Number(r.peso_kg));
-  const min = Math.min(...valores);
-  const max = Math.max(...valores);
+  const min = Math.min(...valores, meta ?? Infinity);
+  const max = Math.max(...valores, meta ?? -Infinity);
   const folga = (max - min || 1) * 0.2;
   const escalaMin = min - folga;
   const escalaMax = max + folga;
@@ -52,6 +54,19 @@ export default function GraficoPeso({ registros, corSerie, altura = 220 }: Props
         className="h-full w-full"
         role="img"
       >
+        {meta !== undefined && (
+          <line
+            x1={margem}
+            y1={y(meta)}
+            x2={largura - margem}
+            y2={y(meta)}
+            stroke="currentColor"
+            strokeWidth={1}
+            strokeDasharray="4 3"
+            vectorEffect="non-scaling-stroke"
+            className="text-neutral-400 dark:text-neutral-600"
+          />
+        )}
         <polyline points={pontosLinha} fill="none" stroke={corSerie} strokeWidth={2} />
         {registros.map((r, i) => (
           <g key={r.registrado_em} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)}>
@@ -60,10 +75,22 @@ export default function GraficoPeso({ registros, corSerie, altura = 220 }: Props
           </g>
         ))}
       </svg>
+      {meta !== undefined && (
+        <div
+          className="pointer-events-none absolute whitespace-nowrap text-[13px] text-neutral-500 dark:text-neutral-400"
+          style={{ left: `${(margem / largura) * 100}%`, top: Math.max(6, y(meta) - 19) }}
+        >
+          Meta: {meta.toLocaleString("pt-BR")} kg
+        </div>
+      )}
       {hover !== null && (
         <div
-          className="pointer-events-none absolute -top-2 -translate-y-full rounded-md border border-neutral-200 bg-white px-2.5 py-1.5 text-sm shadow-sm dark:border-neutral-700 dark:bg-neutral-900"
-          style={{ left: `${(x(hover) / largura) * 100}%`, transform: "translate(-50%, -100%)" }}
+          className="pointer-events-none absolute whitespace-nowrap rounded-md border border-neutral-200 bg-white px-2.5 py-1.5 text-sm shadow-sm dark:border-neutral-700 dark:bg-neutral-900"
+          style={{
+            left: `${(x(hover) / largura) * 100}%`,
+            top: y(Number(registros[hover].peso_kg)),
+            transform: "translate(12px, -50%)",
+          }}
         >
           <div className="font-medium text-neutral-900 dark:text-neutral-50">
             {Number(registros[hover].peso_kg).toLocaleString("pt-BR")} kg

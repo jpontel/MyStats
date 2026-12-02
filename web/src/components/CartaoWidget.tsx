@@ -1,7 +1,5 @@
 "use client";
 
-import { useState } from "react";
-import { ChevronDown } from "lucide-react";
 import { cn } from "cn";
 
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,6 +11,7 @@ const ESTILO_VIDRO = { background: "var(--glass-surface)", borderColor: "var(--g
 type Props = {
   id: string;
   titulo: string;
+  icone?: React.ReactNode;
   comCabecalho?: boolean;
   /** Conteúdo rola internamente em vez de esticar o quadrante fixo (ver widgets "lista"). */
   scroll?: boolean;
@@ -24,26 +23,24 @@ type Props = {
  * colapsável e de overlay cru por um só. `comCabecalho` decide qual dos
  * dois formatos usar.
  */
-export default function CartaoWidget({ id, titulo, comCabecalho = false, scroll = false, children }: Props) {
+export default function CartaoWidget({ id, titulo, icone, comCabecalho = false, scroll = false, children }: Props) {
   const { ocultos, modoEdicao, ocultar } = useConfiguracaoGraficos();
-  const [aberto, setAberto] = useState(true);
 
   if (ocultos.has(id)) return null;
 
   if (comCabecalho) {
     return (
-      <Card className="cartao-vidro flex h-full flex-col rounded-2xl border backdrop-blur-xl" style={ESTILO_VIDRO}>
-        <CardHeader
-          className="shrink-0 cursor-pointer select-none rounded-t-2xl"
-          onClick={() => setAberto((v) => !v)}
-          role="button"
-          aria-expanded={aberto}
-        >
-          <CardTitle className="flex items-center gap-2" style={{ color: "var(--ink)" }}>
-            <ChevronDown className={`size-4 shrink-0 transition-transform ${aberto ? "" : "-rotate-90"}`} />
+      <Card
+        size="sm"
+        className="cartao-vidro flex h-full flex-col rounded-2xl border backdrop-blur-xl"
+        style={ESTILO_VIDRO}
+      >
+        <CardHeader className="shrink-0 items-center rounded-t-2xl border-b">
+          <CardTitle className="flex items-center gap-1.5" style={{ color: "var(--ink)", fontSize: "14px" }}>
+            {icone}
             {titulo}
           </CardTitle>
-          <CardAction onClick={(e) => e.stopPropagation()}>
+          <CardAction className="row-span-1 self-center">
             <BotaoOcultarCartao
               titulo={titulo}
               onOcultar={() => ocultar(id)}
@@ -51,11 +48,9 @@ export default function CartaoWidget({ id, titulo, comCabecalho = false, scroll 
             />
           </CardAction>
         </CardHeader>
-        {aberto && (
-          <CardContent className={cn("min-h-0 flex-1", scroll ? "overflow-y-auto" : "overflow-hidden")}>
-            {children}
-          </CardContent>
-        )}
+        <CardContent className={cn("min-h-0 flex-1", scroll ? "overflow-y-auto" : "overflow-hidden")}>
+          {children}
+        </CardContent>
       </Card>
     );
   }
