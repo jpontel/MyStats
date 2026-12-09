@@ -6,17 +6,12 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { diasAtras } from "@/lib/tempo";
 
 type Props = {
   dia: string; // YYYY-MM-DD
   hoje: string;
 };
-
-function somarDias(dia: string, n: number): string {
-  const data = new Date(`${dia}T12:00:00-03:00`);
-  data.setUTCDate(data.getUTCDate() + n);
-  return data.toISOString().slice(0, 10);
-}
 
 function formatarExtenso(dia: string): string {
   return new Date(`${dia}T12:00:00-03:00`).toLocaleDateString("pt-BR", {
@@ -38,7 +33,7 @@ export default function FiltroData({ dia, hoje }: Props) {
 
   return (
     <div className="flex items-center justify-between">
-      <Button variant="ghost" size="icon" onClick={() => irPara(somarDias(dia, -1))} aria-label="Dia anterior">
+      <Button variant="ghost" size="icon" onClick={() => irPara(diasAtras(dia, 1))} aria-label="Dia anterior">
         <ChevronLeft className="size-5" />
       </Button>
 
@@ -59,7 +54,7 @@ export default function FiltroData({ dia, hoje }: Props) {
       <Button
         variant="ghost"
         size="icon"
-        onClick={() => irPara(somarDias(dia, 1))}
+        onClick={() => irPara(diasAtras(dia, -1))}
         disabled={dia >= hoje}
         aria-label="Próximo dia"
       >

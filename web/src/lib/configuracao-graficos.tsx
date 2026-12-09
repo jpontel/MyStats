@@ -3,28 +3,17 @@
 import { createContext, useContext, useEffect, useState, type Dispatch, type SetStateAction } from "react";
 
 import { WIDGETS_PADRAO, parsearOrdem, resolverOrdem } from "@/lib/widgets";
+import { lerChaveSalva } from "@/lib/utils";
 
 const CHAVE_ORDEM = "mystats:widgets:ordem";
 const CHAVE_OCULTOS = "mystats:ocultos";
 
 function lerOrdemSalva(): string[] | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const salvo = window.localStorage.getItem(CHAVE_ORDEM);
-    return salvo ? parsearOrdem(salvo) : null;
-  } catch {
-    return null;
-  }
+  return lerChaveSalva(CHAVE_ORDEM, parsearOrdem, null);
 }
 
 function lerOcultosSalvos(): Set<string> {
-  if (typeof window === "undefined") return new Set();
-  try {
-    const salvo = window.localStorage.getItem(CHAVE_OCULTOS);
-    return salvo ? new Set(JSON.parse(salvo)) : new Set();
-  } catch {
-    return new Set();
-  }
+  return lerChaveSalva(CHAVE_OCULTOS, (bruto) => new Set(JSON.parse(bruto)), new Set());
 }
 
 type ConfiguracaoGraficos = {
