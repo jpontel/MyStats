@@ -1,12 +1,7 @@
 import { Lightbulb } from "lucide-react";
 
 import type { Sugestao } from "@/lib/dados";
-
-function formatarHora(horaDecimal: number): string {
-  const h = Math.floor(horaDecimal);
-  const m = Math.round((horaDecimal - h) * 60);
-  return `${String(h).padStart(2, "0")}h${m > 0 ? String(m).padStart(2, "0") : ""}`;
-}
+import { formatarHoraDecimal } from "@/lib/tempo";
 
 /**
  * Sugestão de próxima refeição — painel sólido com gradiente claro (não é
@@ -41,7 +36,7 @@ export default function BolhaSugestao({ sugestao }: { sugestao: Sugestao }) {
           </p>
           {comidasTypicas.length > 0 ? (
             <p className="mt-2" style={{ color: "var(--ink-muted)" }}>
-              Por volta de {formatarHora(horaAtual)}, você costuma comer: {comidasTypicas.join(" ou ")}.
+              Por volta de {formatarHoraDecimal(horaAtual)}, você costuma comer: {comidasTypicas.join(" ou ")}.
             </p>
           ) : (
             <p className="mt-2" style={{ color: "var(--ink-muted)" }}>

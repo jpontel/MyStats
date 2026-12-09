@@ -26,3 +26,17 @@ export function diasAtras(dia: string, n: number): string {
   data.setUTCDate(data.getUTCDate() - n);
   return data.toISOString().slice(0, 10);
 }
+
+export function formatarHoraDecimal(horaDecimal: number): string {
+  const h = Math.floor(horaDecimal);
+  const m = Math.round((horaDecimal - h) * 60);
+  return `${String(h).padStart(2, "0")}h${m > 0 ? String(m).padStart(2, "0") : ""}`;
+}
+
+export function formatarHoraISO(iso: string): string {
+  return new Date(iso).toLocaleTimeString("pt-BR", {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "America/Sao_Paulo",
+  });
+}
