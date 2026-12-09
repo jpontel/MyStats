@@ -6,8 +6,12 @@
 
 const OFFSET = "-03:00";
 
+export function diaEmSaoPaulo(data: Date): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(data);
+}
+
 export function hojeSaoPaulo(): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+  return diaEmSaoPaulo(new Date());
 }
 
 export function limitesDoDia(dia: string): { inicio: string; fim: string } {
