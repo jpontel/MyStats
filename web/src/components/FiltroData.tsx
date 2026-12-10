@@ -130,7 +130,7 @@ export default function FiltroData({ dia, hoje }: Props) {
           size="default"
           onClick={irParaHoje}
           disabled={pendente || dia === hoje}
-          className="shrink-0 focus-visible:ring-0 focus-visible:border-input"
+          className="shrink-0 focus-visible:ring-0 focus-visible:border-input text-xs"
         >
           Hoje
         </Button>
@@ -142,7 +142,7 @@ export default function FiltroData({ dia, hoje }: Props) {
           disabled={pendente}
           inputMode="numeric"
           aria-label="Ano"
-          className="w-16 shrink-0 px-0 text-center bg-white focus-visible:ring-0 focus-visible:border-input"
+          className="w-16 shrink-0 px-0 text-center text-xs bg-white focus-visible:ring-0 focus-visible:border-input"
         />
         <Input
           ref={refMes}
@@ -152,7 +152,7 @@ export default function FiltroData({ dia, hoje }: Props) {
           disabled={pendente}
           inputMode="numeric"
           aria-label="Mês"
-          className="w-10 shrink-0 px-0 text-center bg-white focus-visible:ring-0 focus-visible:border-input"
+          className="w-10 shrink-0 px-0 text-center text-xs bg-white focus-visible:ring-0 focus-visible:border-input"
         />
         <Input
           ref={refDia}
@@ -162,7 +162,7 @@ export default function FiltroData({ dia, hoje }: Props) {
           disabled={pendente}
           inputMode="numeric"
           aria-label="Dia"
-          className="w-10 shrink-0 px-0 text-center bg-white focus-visible:ring-0 focus-visible:border-input"
+          className="w-10 shrink-0 px-0 text-center text-xs bg-white focus-visible:ring-0 focus-visible:border-input"
         />
       </div>
 
