@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { Clock, Dumbbell, Flame, MoreVertical, Pencil, Trash2 } from "lucide-react";
 
 import type { Refeicao } from "@/lib/dados";
+import { formatarHoraISO } from "@/lib/tempo";
 import { atualizarRefeicao, removerRefeicao } from "@/app/dashboard/actions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -35,17 +36,9 @@ const NOMES_TIPO: Record<string, string> = {
   outro: "Outro",
 };
 
-function formatarHora(iso: string): string {
-  return new Date(iso).toLocaleTimeString("pt-BR", {
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "America/Sao_Paulo",
-  });
-}
-
 function itensMetricas(r: Refeicao) {
   return [
-    { Icon: Clock, texto: formatarHora(r.registrado_em) },
+    { Icon: Clock, texto: formatarHoraISO(r.registrado_em) },
     { Icon: Flame, texto: `${Number(r.calorias).toLocaleString("pt-BR")} kcal` },
     { Icon: Dumbbell, texto: `${Number(r.proteina_g).toLocaleString("pt-BR")} g` },
   ];
@@ -58,8 +51,8 @@ export default function ListaRefeicoes({ refeicoes }: { refeicoes: Refeicao[] })
 
   if (refeicoes.length === 0) {
     return (
-      <p className="text-sm" style={{ color: "var(--ink-muted)" }}>
-        Nenhuma refeição registrada nesse dia — registre pelo chat ou pelo WhatsApp.
+      <p className="text-sm h-full justify-center items-center flex" style={{ color: "var(--ink-muted)" }}>
+        Nenhuma refeição registrada na data atual 🙁
       </p>
     );
   }

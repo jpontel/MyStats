@@ -1,12 +1,7 @@
 import { Lightbulb } from "lucide-react";
 
 import type { Sugestao } from "@/lib/dados";
-
-function formatarHora(horaDecimal: number): string {
-  const h = Math.floor(horaDecimal);
-  const m = Math.round((horaDecimal - h) * 60);
-  return `${String(h).padStart(2, "0")}h${m > 0 ? String(m).padStart(2, "0") : ""}`;
-}
+import { formatarHoraDecimal } from "@/lib/tempo";
 
 /**
  * Sugestão de próxima refeição — painel sólido com gradiente claro (não é
@@ -31,7 +26,7 @@ export default function BolhaSugestao({ sugestao }: { sugestao: Sugestao }) {
 
       {metaBatida ? (
         <p className="my-2 text-sm font-medium">
-          Meta de hoje batida, vai descansar!! 🎉
+          Meta de hoje batida!! 🎉
         </p>
       ) : (
         <div className="flex flex-col pb-5 text-xs">
@@ -39,18 +34,14 @@ export default function BolhaSugestao({ sugestao }: { sugestao: Sugestao }) {
             Faltam {faltamCalorias.toLocaleString("pt-BR")} kcal e {faltamProteina.toLocaleString("pt-BR")} g de
             proteína pra bater a meta de hoje.
           </p>
-          {comidasTypicas.length > 0 ? (
+          {comidasTypicas.length > 0 && !pertoDeDormir && (
             <p className="mt-2" style={{ color: "var(--ink-muted)" }}>
-              Por volta de {formatarHora(horaAtual)}, você costuma comer: {comidasTypicas.join(" ou ")}.
-            </p>
-          ) : (
-            <p className="mt-2" style={{ color: "var(--ink-muted)" }}>
-              Ainda não tenho histórico suficiente nesse horário pra sugerir algo específico.
+              Por volta de {formatarHoraDecimal(horaAtual)}, você costuma comer: {comidasTypicas.join(" ou ")}.
             </p>
           )}
           {pertoDeDormir && (
             <p className="mt-2" style={{ color: "var(--ink-muted)" }}>
-              Já é tarde pra sua rotina — talvez valha ir de algo mais leve antes de dormir.
+              Já é tarde pra sua rotina, coma algo mais leve antes de dormir.
             </p>
           )}
         </div>

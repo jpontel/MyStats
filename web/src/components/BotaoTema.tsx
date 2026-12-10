@@ -28,7 +28,7 @@ export default function BotaoTema() {
   }
 
   return (
-    <Button variant="outline" size="sm" onClick={proximoTema} aria-label={ROTULO[tema]} title={ROTULO[tema]}>
+    <Button variant="outline" size="icon" onClick={proximoTema} aria-label={ROTULO[tema]} title={ROTULO[tema]}>
       {ICONE[tema]}
     </Button>
   );

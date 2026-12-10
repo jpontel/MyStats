@@ -96,7 +96,7 @@ export default function GraficoPeso({ registros, metaPesoKg, corSerie, altura = 
             {Number(registros[hover].peso_kg).toLocaleString("pt-BR")} kg
           </div>
           <div className="text-neutral-500 dark:text-neutral-400">
-            {new Date(`${registros[hover].registrado_em}T12:00:00`).toLocaleDateString("pt-BR")}
+            {new Date(`${registros[hover].registrado_em}T12:00:00-03:00`).toLocaleDateString("pt-BR")}
           </div>
         </div>
       )}

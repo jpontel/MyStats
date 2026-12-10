@@ -134,7 +134,7 @@ export default function GraficoBarras({ pontos, meta, corSerie, unidade, altura 
           <div className="font-medium text-neutral-900 dark:text-neutral-50">
             {pontos[hover.indice].valor.toLocaleString("pt-BR")} {unidade}
           </div>
-          <div className="text-neutral-500 dark:text-neutral-400">{pontos[hover.indice].rotulo}</div>
+          {/* <div className="text-neutral-500 dark:text-neutral-400">{pontos[hover.indice].rotulo}</div> */}
         </div>
       )}
     </div>

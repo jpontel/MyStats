@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import { diasAtras, limitesDoDia } from "./tempo";
+import { diaEmSaoPaulo, diasAtras, limitesDoDia } from "./tempo";
 
 export type Refeicao = {
   id: string;
@@ -80,9 +80,7 @@ export async function obterTotaisPorDia(
 
   const porDia = new Map<string, { calorias: number; proteina: number }>();
   for (const linha of data ?? []) {
-    const diaLocal = new Intl.DateTimeFormat("en-CA", {
-      timeZone: "America/Sao_Paulo",
-    }).format(new Date(linha.registrado_em));
+    const diaLocal = diaEmSaoPaulo(new Date(linha.registrado_em));
     const atual = porDia.get(diaLocal) ?? { calorias: 0, proteina: 0 };
     atual.calorias += Number(linha.calorias);
     atual.proteina += Number(linha.proteina_g);

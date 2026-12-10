@@ -2,18 +2,14 @@
 
 import { createContext, useContext, useEffect, useState } from "react";
 
+import { lerChaveSalva } from "@/lib/utils";
+
 const CHAVE_TEMA = "mystats:tema";
 
 export type Tema = "light" | "dark" | "system";
 
 function lerTemaSalvo(): Tema {
-  if (typeof window === "undefined") return "system";
-  try {
-    const salvo = window.localStorage.getItem(CHAVE_TEMA);
-    return salvo === "light" || salvo === "dark" || salvo === "system" ? salvo : "system";
-  } catch {
-    return "system";
-  }
+  return lerChaveSalva(CHAVE_TEMA, (bruto) => (bruto === "light" || bruto === "dark" || bruto === "system" ? bruto : "system"), "system");
 }
 
 function aplicarClasse(tema: Tema) {
