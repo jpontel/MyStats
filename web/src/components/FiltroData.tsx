@@ -1,8 +1,8 @@
 "use client";
 
-import { Calendar } from "lucide-react";
+import { Calendar, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,10 +32,12 @@ function paraCampos(dia: string): Campos {
 
 export default function FiltroData({ dia, hoje }: Props) {
   const router = useRouter();
+  const [pendente, startTransition] = useTransition();
   const [aberto, setAberto] = useState(false);
   const [diaAnterior, setDiaAnterior] = useState(dia);
   const [campos, setCampos] = useState<Campos>(() => paraCampos(dia));
   const camposRef = useRef<Campos>(campos);
+  const navegacaoPendenteRef = useRef<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const refDia = useRef<HTMLInputElement>(null);
   const refMes = useRef<HTMLInputElement>(null);
@@ -51,6 +53,10 @@ export default function FiltroData({ dia, hoje }: Props) {
   }, [campos]);
 
   useEffect(() => {
+    navegacaoPendenteRef.current = null;
+  }, [dia]);
+
+  useEffect(() => {
     function aoClicarFora(evento: MouseEvent) {
       if (containerRef.current && !containerRef.current.contains(evento.target as Node)) {
         setAberto(false);
@@ -60,11 +66,21 @@ export default function FiltroData({ dia, hoje }: Props) {
     return () => document.removeEventListener("mousedown", aoClicarFora);
   }, []);
 
+  function irParaHoje() {
+    atualizar(paraCampos(hoje));
+    if (hoje !== dia && hoje !== navegacaoPendenteRef.current) {
+      navegacaoPendenteRef.current = hoje;
+      irPara(hoje);
+    }
+  }
+
   function irPara(novoDia: string) {
     const params = new URLSearchParams();
     if (novoDia !== hoje) params.set("dia", novoDia);
     const query = params.toString();
-    router.push(query ? `/dashboard?${query}` : "/dashboard");
+    startTransition(() => {
+      router.push(query ? `/dashboard?${query}` : "/dashboard");
+    });
   }
 
   function atualizar(novosCampos: Campos) {
@@ -93,7 +109,10 @@ export default function FiltroData({ dia, hoje }: Props) {
 
     if (diaEmSaoPaulo(data) === candidata && candidata <= hoje) {
       atualizar({ dia: diaC, mes: mesC, ano: anoC });
-      if (candidata !== dia) irPara(candidata);
+      if (candidata !== dia && candidata !== navegacaoPendenteRef.current) {
+        navegacaoPendenteRef.current = candidata;
+        irPara(candidata);
+      }
     } else {
       atualizar(paraCampos(dia));
     }
@@ -103,14 +122,24 @@ export default function FiltroData({ dia, hoje }: Props) {
     <div ref={containerRef} className="flex items-center">
       <div
         className={`flex flex-row-reverse items-center gap-1 overflow-hidden text-[var(--ink)] transition-[max-width,opacity] duration-300 ease-out ${
-          aberto ? "max-w-48 opacity-100 mr-1" : "max-w-0 opacity-0"
+          aberto ? "max-w-60 opacity-100 mr-1" : "max-w-0 opacity-0"
         }`}
       >
+        <Button
+          variant="outline"
+          size="default"
+          onClick={irParaHoje}
+          disabled={pendente || dia === hoje}
+          className="shrink-0 focus-visible:ring-0 focus-visible:border-input"
+        >
+          Hoje
+        </Button>
         <Input
           ref={refAno}
           value={campos.ano}
           onChange={(e) => mudar("ano", e.target.value, 4)}
           onBlur={confirmar}
+          disabled={pendente}
           inputMode="numeric"
           aria-label="Ano"
           className="w-16 shrink-0 px-0 text-center bg-white focus-visible:ring-0 focus-visible:border-input"
@@ -120,6 +149,7 @@ export default function FiltroData({ dia, hoje }: Props) {
           value={campos.mes}
           onChange={(e) => mudar("mes", e.target.value, 2, 12)}
           onBlur={confirmar}
+          disabled={pendente}
           inputMode="numeric"
           aria-label="Mês"
           className="w-10 shrink-0 px-0 text-center bg-white focus-visible:ring-0 focus-visible:border-input"
@@ -129,6 +159,7 @@ export default function FiltroData({ dia, hoje }: Props) {
           value={campos.dia}
           onChange={(e) => mudar("dia", e.target.value, 2, 31)}
           onBlur={confirmar}
+          disabled={pendente}
           inputMode="numeric"
           aria-label="Dia"
           className="w-10 shrink-0 px-0 text-center bg-white focus-visible:ring-0 focus-visible:border-input"
@@ -144,7 +175,7 @@ export default function FiltroData({ dia, hoje }: Props) {
         title={`${campos.dia}/${campos.mes}/${campos.ano}`}
         className="focus-visible:ring-0 focus-visible:border-transparent"
       >
-        <Calendar className="size-4" />
+        {pendente ? <Loader2 className="size-4 animate-spin" /> : <Calendar className="size-4" />}
       </Button>
     </div>
   );
