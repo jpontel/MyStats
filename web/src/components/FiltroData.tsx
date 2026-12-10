@@ -1,28 +1,64 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Calendar } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { diasAtras } from "@/lib/tempo";
+import { Input } from "@/components/ui/input";
+import { diaEmSaoPaulo } from "@/lib/tempo";
 
 type Props = {
   dia: string; // YYYY-MM-DD
   hoje: string;
 };
 
-function formatarExtenso(dia: string): string {
-  return new Date(`${dia}T12:00:00-03:00`).toLocaleDateString("pt-BR", {
-    weekday: "long",
-    day: "2-digit",
-    month: "long",
-  });
+type Campos = { dia: string; mes: string; ano: string };
+
+function pad(valor: string): string {
+  return valor.padStart(2, "0");
+}
+
+function clamp(valor: string, min: number, max: number): string {
+  const n = Number(valor);
+  if (!valor || Number.isNaN(n)) return valor;
+  return String(Math.min(Math.max(n, min), max));
+}
+
+function paraCampos(dia: string): Campos {
+  const [ano, mes, diaNum] = dia.split("-");
+  return { dia: diaNum, mes, ano };
 }
 
 export default function FiltroData({ dia, hoje }: Props) {
   const router = useRouter();
+  const [aberto, setAberto] = useState(false);
+  const [diaAnterior, setDiaAnterior] = useState(dia);
+  const [campos, setCampos] = useState<Campos>(() => paraCampos(dia));
+  const camposRef = useRef<Campos>(campos);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const refDia = useRef<HTMLInputElement>(null);
+  const refMes = useRef<HTMLInputElement>(null);
+  const refAno = useRef<HTMLInputElement>(null);
+
+  if (dia !== diaAnterior) {
+    setDiaAnterior(dia);
+    setCampos(paraCampos(dia));
+  }
+
+  useEffect(() => {
+    camposRef.current = campos;
+  }, [campos]);
+
+  useEffect(() => {
+    function aoClicarFora(evento: MouseEvent) {
+      if (containerRef.current && !containerRef.current.contains(evento.target as Node)) {
+        setAberto(false);
+      }
+    }
+    document.addEventListener("mousedown", aoClicarFora);
+    return () => document.removeEventListener("mousedown", aoClicarFora);
+  }, []);
 
   function irPara(novoDia: string) {
     const params = new URLSearchParams();
@@ -31,34 +67,84 @@ export default function FiltroData({ dia, hoje }: Props) {
     router.push(query ? `/dashboard?${query}` : "/dashboard");
   }
 
-  return (
-    <div className="flex items-center justify-between">
-      <Button variant="ghost" size="icon" onClick={() => irPara(diasAtras(dia, 1))} aria-label="Dia anterior">
-        <ChevronLeft className="size-5" />
-      </Button>
+  function atualizar(novosCampos: Campos) {
+    camposRef.current = novosCampos;
+    setCampos(novosCampos);
+  }
 
-      <Popover>
-        <PopoverTrigger className="rounded-full px-4 py-1.5 text-sm font-medium capitalize text-[var(--ink)] hover:bg-black/5 dark:hover:bg-white/10">
-          {formatarExtenso(dia)}
-        </PopoverTrigger>
-        <PopoverContent className="w-auto p-0" align="center">
-          <Calendar
-            mode="single"
-            selected={new Date(`${dia}T12:00:00-03:00`)}
-            onSelect={(data) => data && irPara(data.toISOString().slice(0, 10))}
-            disabled={{ after: new Date(`${hoje}T12:00:00-03:00`) }}
-          />
-        </PopoverContent>
-      </Popover>
+  function mudar(campo: keyof Campos, valor: string, maxLength: number, limite?: number) {
+    let digitos = valor.replace(/\D/g, "").slice(0, maxLength);
+    if (limite && digitos.length === maxLength) digitos = pad(clamp(digitos, 1, limite));
+
+    atualizar({ ...camposRef.current, [campo]: digitos });
+    if (digitos.length === maxLength) {
+      if (campo === "dia") refMes.current?.focus();
+      if (campo === "mes") refAno.current?.focus();
+    }
+  }
+
+  function confirmar() {
+    const atual = camposRef.current;
+    const diaC = pad(clamp(atual.dia, 1, 31) || "1");
+    const mesC = pad(clamp(atual.mes, 1, 12) || "1");
+    const anoC = atual.ano.length === 4 ? atual.ano : paraCampos(dia).ano;
+    const candidata = `${anoC}-${mesC}-${diaC}`;
+    const data = new Date(`${candidata}T12:00:00-03:00`);
+
+    if (diaEmSaoPaulo(data) === candidata && candidata <= hoje) {
+      atualizar({ dia: diaC, mes: mesC, ano: anoC });
+      if (candidata !== dia) irPara(candidata);
+    } else {
+      atualizar(paraCampos(dia));
+    }
+  }
+
+  return (
+    <div ref={containerRef} className="flex items-center">
+      <div
+        className={`flex flex-row-reverse items-center gap-1 overflow-hidden text-[var(--ink)] transition-[max-width,opacity] duration-300 ease-out ${
+          aberto ? "max-w-48 opacity-100 mr-1" : "max-w-0 opacity-0"
+        }`}
+      >
+        <Input
+          ref={refAno}
+          value={campos.ano}
+          onChange={(e) => mudar("ano", e.target.value, 4)}
+          onBlur={confirmar}
+          inputMode="numeric"
+          aria-label="Ano"
+          className="w-16 shrink-0 px-0 text-center bg-white focus-visible:ring-0 focus-visible:border-input"
+        />
+        <Input
+          ref={refMes}
+          value={campos.mes}
+          onChange={(e) => mudar("mes", e.target.value, 2, 12)}
+          onBlur={confirmar}
+          inputMode="numeric"
+          aria-label="Mês"
+          className="w-10 shrink-0 px-0 text-center bg-white focus-visible:ring-0 focus-visible:border-input"
+        />
+        <Input
+          ref={refDia}
+          value={campos.dia}
+          onChange={(e) => mudar("dia", e.target.value, 2, 31)}
+          onBlur={confirmar}
+          inputMode="numeric"
+          aria-label="Dia"
+          className="w-10 shrink-0 px-0 text-center bg-white focus-visible:ring-0 focus-visible:border-input"
+        />
+      </div>
 
       <Button
-        variant="ghost"
+        variant={aberto ? "secondary" : "outline"}
         size="icon"
-        onClick={() => irPara(diasAtras(dia, -1))}
-        disabled={dia >= hoje}
-        aria-label="Próximo dia"
+        onClick={() => setAberto((a) => !a)}
+        aria-expanded={aberto}
+        aria-label="Escolher data"
+        title={`${campos.dia}/${campos.mes}/${campos.ano}`}
+        className="focus-visible:ring-0 focus-visible:border-transparent"
       >
-        <ChevronRight className="size-5" />
+        <Calendar className="size-4" />
       </Button>
     </div>
   );

@@ -3,18 +3,20 @@
 import { Settings } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { useConfiguracaoGraficos } from "@/lib/configuracao-graficos";
 
-export default function BotaoConfiguracoes() {
-  const { modoEdicao, alternarModoEdicao } = useConfiguracaoGraficos();
+type Props = {
+  aberto: boolean;
+  onClick: () => void;
+};
 
+export default function BotaoConfiguracoes({ aberto, onClick }: Props) {
   return (
     <Button
-      variant={modoEdicao ? "secondary" : "outline"}
-      size="sm"
-      onClick={alternarModoEdicao}
-      aria-pressed={modoEdicao}
-      aria-label="Configurar gráficos visíveis"
+      variant={aberto ? "secondary" : "outline"}
+      size="icon"
+      onClick={onClick}
+      aria-expanded={aberto}
+      aria-label="Mais ações"
     >
       <Settings className="size-4" />
     </Button>

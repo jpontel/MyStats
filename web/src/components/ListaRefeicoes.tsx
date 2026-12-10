@@ -51,8 +51,8 @@ export default function ListaRefeicoes({ refeicoes }: { refeicoes: Refeicao[] })
 
   if (refeicoes.length === 0) {
     return (
-      <p className="text-sm" style={{ color: "var(--ink-muted)" }}>
-        Nenhuma refeição registrada nesse dia — registre pelo chat ou pelo WhatsApp.
+      <p className="text-sm h-full justify-center items-center flex" style={{ color: "var(--ink-muted)" }}>
+        Nenhuma refeição registrada na data atual 🙁
       </p>
     );
   }

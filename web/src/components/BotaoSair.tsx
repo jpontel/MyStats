@@ -17,7 +17,7 @@ export default function BotaoSair() {
   }
 
   return (
-    <Button variant="outline" size="sm" onClick={sair}>
+    <Button variant="outline" size="default" onClick={sair}>
       <LogOut className="size-4" /> Sair
     </Button>
   );
