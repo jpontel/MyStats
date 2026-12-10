@@ -17,9 +17,7 @@ import ListaRefeicoes from "@/components/ListaRefeicoes";
 import GraficoBarras from "@/components/GraficoBarras";
 import GraficoPeso from "@/components/GraficoPeso";
 import BotaoSair from "@/components/BotaoSair";
-import BotaoConfiguracoes from "@/components/BotaoConfiguracoes";
-import BotaoTema from "@/components/BotaoTema";
-import FormularioMeta from "@/components/FormularioMeta";
+import GavetaAcoes from "@/components/GavetaAcoes";
 import RestaurarGraficos from "@/components/RestaurarGraficos";
 import CartaoWidget from "@/components/CartaoWidget";
 import GradeWidgets from "@/components/GradeWidgets";
@@ -149,21 +147,16 @@ export default async function PaginaDashboard({ searchParams }: Props) {
   return (
     <ConfiguracaoGraficosProvider>
       <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:py-10">
-        <div className="mb-6 flex items-center justify-between">
+        <div className="mb-6 flex items-center justify-between ">
           <div
             className="vidro-liquido flex flex-row w-full justify-end gap-2 rounded-2xl p-2.5"
             style={{ backdropFilter: "blur(20px) saturate(180%)" }}
           >
-            <FormularioMeta meta={meta} />
-            <BotaoTema />
-            <BotaoConfiguracoes />
+            <FiltroData dia={dia} hoje={hoje} />
+            <GavetaAcoes meta={meta} />
             <BotaoSair />
           </div>
         </div>
-
-        {/* <div className="mb-6">
-          <FiltroData dia={dia} hoje={hoje} />
-        </div> */}
 
         {!meta && (
           <p className="mb-6 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-800">

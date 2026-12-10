@@ -17,8 +17,8 @@ export default function FormularioMeta({ meta }: { meta: Meta }) {
 
   return (
     <>
-      <Button variant="outline" size="sm" onClick={() => setAberto(true)}>
-        <Target className="size-4" /> {meta ? "Metas" : "Definir meta"}
+      <Button variant="outline" size="icon" onClick={() => setAberto(true)} aria-label="Metas">
+        <Target className="size-4" />
       </Button>
 
       <Dialog
@@ -30,7 +30,7 @@ export default function FormularioMeta({ meta }: { meta: Meta }) {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{meta ? "Metas" : "Definir meta"}</DialogTitle>
+            <DialogTitle>{"Metas"}</DialogTitle>
           </DialogHeader>
           <form
             action={(formData) =>
@@ -46,7 +46,7 @@ export default function FormularioMeta({ meta }: { meta: Meta }) {
             }
             className="space-y-4"
           >
-            <div className="grid grid-cols-2 gap-3">
+            <div className="flex flex-col gap-3">
               <div className="space-y-1.5">
                 <Label htmlFor="calorias">Calorias (kcal)</Label>
                 <Input
@@ -69,32 +69,32 @@ export default function FormularioMeta({ meta }: { meta: Meta }) {
                   required
                 />
               </div>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <Label htmlFor="peso_kg">Peso-alvo (kg)</Label>
-                <Input
-                  id="peso_kg"
-                  name="peso_kg"
-                  type="number"
-                  step="0.1"
-                  defaultValue={meta?.meta_peso_kg ?? ""}
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="peso_meta_data">Data-alvo</Label>
-                <Input
-                  id="peso_meta_data"
-                  name="peso_meta_data"
-                  type="date"
-                  defaultValue={meta?.peso_meta_data ?? ""}
-                />
+              <div className="flex flex-row justify-between gap-4">
+                <div className="space-y-1.5 w-full">
+                  <Label htmlFor="peso_kg">Peso alvo</Label>
+                  <Input
+                    id="peso_kg"
+                    name="peso_kg"
+                    type="number"
+                    step="0.1"
+                    defaultValue={meta?.meta_peso_kg ?? ""}
+                  />
+                </div>
+                <div className="space-y-1.5 w-full">
+                  <Label htmlFor="peso_meta_data">Data alvo</Label>
+                  <Input
+                    id="peso_meta_data"
+                    name="peso_meta_data"
+                    type="date"
+                    defaultValue={meta?.peso_meta_data ?? ""}
+                  />
+                </div>
               </div>
             </div>
             {erro && <p className="text-sm text-destructive">{erro}</p>}
             <DialogFooter>
               <Button type="submit" disabled={pendente}>
-                {pendente ? "Salvando…" : "Salvar"}
+                {pendente ? "Carregando…" : "Sugerir metas"}
               </Button>
             </DialogFooter>
           </form>
