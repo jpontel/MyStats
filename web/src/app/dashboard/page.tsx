@@ -17,7 +17,6 @@ import ListaRefeicoes from "@/components/ListaRefeicoes";
 import GraficoBarras from "@/components/GraficoBarras";
 import GraficoPeso from "@/components/GraficoPeso";
 import BotaoSair from "@/components/BotaoSair";
-import Logo from "@/components/Logo";
 import GavetaAcoes from "@/components/GavetaAcoes";
 import RestaurarGraficos from "@/components/RestaurarGraficos";
 import CartaoWidget from "@/components/CartaoWidget";
@@ -150,12 +149,9 @@ export default async function PaginaDashboard({ searchParams }: Props) {
       <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:py-10">
         <div className="mb-6 flex items-center justify-between ">
           <div
-            className="vidro-liquido flex flex-row w-full items-center justify-end gap-2 rounded-2xl p-2.5"
+            className="vidro-liquido flex flex-row w-full justify-end gap-2 rounded-2xl p-2.5"
             style={{ backdropFilter: "blur(20px) saturate(180%)" }}
           >
-            <div className="mr-auto hidden pl-1 sm:block">
-              <Logo />
-            </div>
             <FiltroData dia={dia} hoje={hoje} />
             <GavetaAcoes meta={meta} />
             <BotaoSair />
