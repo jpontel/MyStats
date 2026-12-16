@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Figtree, Outfit } from "next/font/google";
+import { Figtree } from "next/font/google";
 import "./globals.css";
 import { TemaProvider } from "@/lib/tema";
 
@@ -18,12 +18,6 @@ const figtree = Figtree({
   subsets: ["latin"],
 });
 
-const outfit = Outfit({
-  variable: "--font-outfit",
-  subsets: ["latin"],
-  weight: "600",
-});
-
 export const metadata: Metadata = {
   title: "MyStats",
   description: "Diário alimentar",
@@ -33,7 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="pt-BR"
-      className={`${figtree.variable} ${outfit.variable} h-full antialiased`}
+      className={`${figtree.variable} h-full antialiased`}
       // O script abaixo injeta a classe `dark` antes da hidratação — React
       // veria isso como mismatch (ele nunca renderiza essa classe) e
       // desfaria a troca de tema sem este aviso suprimido.
