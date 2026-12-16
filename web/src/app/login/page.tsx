@@ -7,6 +7,7 @@ import { criarClienteNavegador } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import Logo from "@/components/Logo";
 
 export default function PaginaLogin() {
   const router = useRouter();
@@ -37,6 +38,9 @@ export default function PaginaLogin() {
         className="w-full max-w-sm space-y-4 rounded-[32px] border p-8 shadow-[0_8px_30px_rgba(30,143,213,0.12)] backdrop-blur-xl"
         style={{ background: "var(--glass-surface)", borderColor: "var(--glass-border)" }}
       >
+        <div className="flex justify-center pb-2">
+          <Logo tamanho={40} />
+        </div>
         <div className="space-y-1.5">
           <Label htmlFor="email">E-mail</Label>
           <Input
